@@ -6,3 +6,4 @@
 **/cjpm.lock
 **/.cjpm-history
 *_internal
+*.macrocall
