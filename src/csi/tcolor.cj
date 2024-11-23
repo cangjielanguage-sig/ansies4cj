@@ -2,6 +2,7 @@ package ansies.csi
 
 import std.convert.Parsable
 import std.core.ToString
+import std.core.StringBuilder
 
 public enum TColor <: ToString & Parsable<TColor> {
     BLACK         |   //黑色
@@ -43,7 +44,11 @@ public enum TColor <: ToString & Parsable<TColor> {
     }
 
     public static func parse(v: String): TColor {
-        return match(v) {
+        var v1 = v
+        if (v1.startsWith("TColor.")) {
+            v1 = v1[7 .. v1.size]
+        }
+        return match(v1) {
             case "BLACK"          => BLACK
             case "RED"            => RED
             case "GREEN"          => GREEN

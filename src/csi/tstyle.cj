@@ -27,7 +27,11 @@ public enum TStyle <: ToString & Parsable<TStyle>{
     }
 
     public static func parse(v: String): TStyle {
-        return match(v) {
+        var v1 = v
+        if (v1.startsWith("TStyle.")) {
+            v1 = v1[7 .. v1.size]
+        }
+        return match(v1) {
             case "BOLD"           => BOLD
             case "BLUR"           => BLUR
             case "ITALIC"         => ITALIC

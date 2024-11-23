@@ -1,3 +1,69 @@
-## ANSI转义序列
+<div align="center">
+<h1>ANSI转义序列</h1>
+</div>
+
+<p align="center">
+<img alt="" src="https://img.shields.io/badge/release-v0.1.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v0.55.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/state-孵化-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
+</p>
+
+## <img alt="" src="./doc/readme-image/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
 
 基于ANSI转义序列，仓颉语言控制台应用程序中，设置输出文本的颜色、样式、输出位置和屏幕区域擦除等，以美化用户界面。
+
+### 1.1 项目特性
+- 🚀 ANSI转义序列字符串生成
+- 💡 支持3-bit/4-bit/8-bit/24-bit 色彩
+- 💡 支持3/4-bit颜色的按名使用
+- 💡 支持输出文本的样式设置
+- 💡 支持光标位置设置
+- 💡 支持屏幕区域擦除
+- 💪 序列的函数化支持
+- 💪 支持宏
+
+### 1.2 项目计划
+1. [ ] 支持自定义配置
+
+## <img alt="" src="./doc/readme-image/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
+
+### 2.1 项目结构
+
+```shell
+.
+├── README.md
+├── LICENSE
+├── CHANGELOG.md
+├── cjpm.toml
+├── doc
+    └── assets
+      └── example.png       文档中使用的图片等
+    └── design.md           设计方案
+    └── feature_api.md      接口说明
+|
+└── src
+    └── macros
+      └── csi_marcos.cj     基于转义序列的输出控制宏集合
+    └── csi
+        └── csi_builder.cj  转义序列构造器
+        └── tcolor.cj       颜色枚举类型定义
+        └── color.cj        颜色设置序列生成
+        └── tstyle.cj       样式枚举类型定义
+        └── style.cj        样式设置序列生成
+        └── cusor.cj        光标控制序列生成
+        └── screen.cj       屏幕擦除控制序列生成
+        └── commands.cj     转义序列的函数化支持
+    └── test
+        └── csi_builder.cj  转义序列构造器
+```
+
+## <img alt="" src="./doc/readme-image/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
+
+### 3.1 编译构建（Win/Linux/Mac）
+在工程根目录下运行：  
+`cjpm build`
+
+### 3.2 单元测试
+在工程根目录下运行：  
+`cjpm test`
