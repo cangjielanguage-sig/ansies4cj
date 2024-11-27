@@ -9,9 +9,12 @@
 <img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
 </p>
 
-## <img alt="" src="./doc/readme-image/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
+## <img alt="" src="./doc/assets/readme/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
 
 基于ANSI转义序列，仓颉语言控制台应用程序中，设置输出文本的颜色、样式、输出位置和屏幕区域擦除等，以美化用户界面。
+
+光标：
+屏幕：字符路径为水平方向
 
 ### 1.1 项目特性
 - 🚀 ANSI转义序列字符串生成
@@ -26,7 +29,7 @@
 ### 1.2 项目计划
 1. [ ] 支持自定义配置
 
-## <img alt="" src="./doc/readme-image/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
+## <img alt="" src="./doc/assets/readme/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
 
 ### 2.1 项目结构
 
@@ -58,7 +61,7 @@
         └── csi_builder.cj  转义序列构造器
 ```
 
-## <img alt="" src="./doc/readme-image/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
+## <img alt="" src="./doc/assets/readme/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
 
 ### 3.1 编译构建（Win/Linux/Mac）
 在工程根目录下运行：  
@@ -67,3 +70,77 @@
 ### 3.2 单元测试
 在工程根目录下运行：  
 `cjpm test`
+
+### 3.3 功能示例
+1. 示例代码
+
+```
+    clear()  //清屏
+    println("3/4-bit color text output.") 
+    print(Color.fbColor(RED, BLACK)) //打印控制序列
+    println("this is a test.   这是一个测试") //输出文本
+    println(Color.foreground(YELLOW) + "this is a test." + Color.foreground(CYAN) + "   这是一个测试") //嵌入控制序列
+    println(Color.reset()) //重置
+
+    print("8-bit color text output.")
+    for(c in 0 .. 256) {  //打印256色前景支持
+        if(c % 20 == 0) {
+            println()
+        }
+        print(Color.foreground(UInt8(c)) + c.format("03") + " ")
+    }
+    println(Color.reset())
+
+    print("8-bit color text output.")
+    setForeground(15)
+    for(c in 0 .. 256) { //打印256色背景支持
+        if(c % 20 == 0) {
+            println()
+        }
+        print(Color.background(UInt8(c)) + c.format("03") + " ")
+    }
+    resetCorlor()
+    println()
+
+
+    setBackground(160) //命令模式
+    println("8-bit background set.")
+    setColor(RED, BLUE)
+    println("this is a test. 这是一个测试")
+    setColor(BLACK, CYAN)
+    println("this is a test. 这是一个测试")
+    setBackground(UInt8(122))
+    println("this is a test." + Color.foreground(RED) + " 这是一个测试")
+    println(Color.reset())
+
+    gotoColumen(32) //光标位置变更测试
+    print("print 123 at 32 in current line")
+    gotoNextLines(4)
+    println("ddddddddddddd")
+    gotoPrevLines(2)
+    gotoColumen(30)
+    println("AAAAAAAA")
+
+    let x = ColorText("[3,41]this is a test.") //ColorText对象模式
+    x.color(TColor.WHITE, TColor.RED)
+    x.printAt(3,41)
+    x.text = "Right At [4,41]this is a test."
+    x.printRightAt(4, 41)
+    resetCorlor()
+    gotoXY(6,1)
+    clearLine() //擦除第6行
+    gotoXY(41, 1)
+```
+2. 文本输入效果图
+<img alt="" src="./doc/assets/readme/demo.png" style="display: inline-block;" width=3%/>
+
+
+**[使用文档](doc/use.md)**
+
+## <img alt="" src="./doc/assets/readme/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 4 参与贡献
+
+本项目由 vchuoshen6 实现并维护。技术支持和意见反馈请提Issue。
+
+本项目基于 木兰许可证 2.0，欢迎给我们提交PR，欢迎参与任何形式的贡献。
+
+本项目commiter：[@dvchuoshen6](https://gitcode.com/vchuoshen6)

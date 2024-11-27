@@ -1,9 +1,40 @@
+/* 
+Copyright (c) 2024 vchuoshen6
+ansies4cj is licensed under Mulan PSL v2.
+You can use this software according to the terms and conditions of the Mulan PSL v2.
+You may obtain a copy of Mulan PSL v2 at:
+         http://license.coscl.org.cn/MulanPSL2
+THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+See the Mulan PSL v2 for more details.
+*/
+
+/**@file screen.cj
+ * @brief 文本屏幕擦除
+ * @package ansies.csi
+ * @details 
+ * @author vchuoshen6(vchuoshen6@163.com)
+ * @version 0.1.0
+ * @date 2024.11.24
+ * @copyright Copyright (C) 2024 by vchuoshen6.
+ * @since 0.55.3
+ */
+ 
 package ansies.csi
 
 import std.convert.Parsable
 import std.core.ToString
 import std.core.Equatable
 
+/**@enum ClenaModel
+ * @brief 清除模式
+ * @details 定义文本屏幕的清除模式
+ * - TOEND: 向后/右擦除
+ * - TOBEGIN：向前/左擦除
+ * - ENTIRE：全部擦除
+ * - ALL：全部擦除并删除先前保存的信息
+ * 
+ * 实现接口：ToString、Parsable、Equatable
+ */
 public enum CleanModel <: ToString & Parsable<CleanModel> & Equatable<CleanModel> {
     TOEND   |
     TOBEGIN |
@@ -43,27 +74,35 @@ public enum CleanModel <: ToString & Parsable<CleanModel> & Equatable<CleanModel
     }
 }
 
+/**@class Screen
+ * @breif 屏幕擦除控制序列生成器
+ */
 public class Screen {
-    /*
-    * 清屏
-    *
-    * Clears part of the screen. If n is 0 (or missing), clear from cursor to end of screen. 
-    * If n is 1, clear from cursor to beginning of the screen. 
-    * If n is 2, clear entire screen (and moves cursor to upper left on DOS ANSI.SYS). 
-    * If n is 3, clear entire screen and delete all lines saved in the scrollback buffer (this feature was added for xterm and is supported by other terminal applications).
-    */
+    /**@fn clear
+     * @brief 擦除屏幕区域
+     * 
+     * @details 以光标所在位置为基准，擦除指定的屏幕区域
+     *
+     * @param model 擦除模式
+     * - TOEND:     擦除光标到屏幕末端的所有文本
+     * - TOBEGIN:   擦除光标到屏幕始端的所有文本
+     * - ENTIRE:    擦除整个屏幕的所有文本
+     * - ALL:       擦除整个屏幕的所有文本，并清除回滚缓冲区中的所有内容
+     */
     public static func clear(model: CleanModel): String {
         builder("J", model.toString())
     }
 
-    /**
-    *
-    *
-    * Erases part of the line. 
-    * If n is 0 (or missing), clear from cursor to the end of the line. 
-    * If n is 1, clear from cursor to beginning of the line. 
-    * If n is 2, clear entire line. Cursor position does not change.
-    */
+    /**@fn clearLine
+     * @brief 擦除光标所在行的区域
+     * 
+     * @details 以光标所在位置为基准，擦除光标所在行的指定区域
+     *
+     * @param model 擦除模式
+     * - TOEND:     擦除光标到行尾的所有文本
+     * - TOBEGIN:   擦除光标到行首的所有文本
+     * - ENTIRE:    擦除整光标所在行的所有文本
+     */
     public static func clearLine(model: CleanModel): String {
         var arg: String = model.toString()
         if (model != CleanModel.TOBEGIN && model != CleanModel.TOBEGIN && model != CleanModel.ENTIRE) {
@@ -72,20 +111,24 @@ public class Screen {
         builder("K", arg)
     }
 
-    /**
-    *
-    *
-    * Scroll whole page up by n (default 1) lines. New lines are added at the bottom. (not ANSI.SYS) 
-    */
+    /**@fn scrollup
+     * @brief 上滚屏幕
+     *
+     * @details 向上滚动屏幕，整页上滚给定的行数，新行添加在页面底部(not ANSI.SYS)
+     * 
+     * @param count 上滚行数  
+     */
     public static func scrollUp(count: UInt16) {
         builder("S", count.toString())
     }
 
-    /**
-    *
-    *
-    * Scroll whole page down by n (default 1) lines. New lines are added at the top. (not ANSI.SYS) 
-    */
+    /**@fn scrollup
+     * @brief 下滚屏幕
+     *
+     * @details 向下滚动屏幕，整页下滚给定的行数，新行添加在页面顶部(not ANSI.SYS)
+     * 
+     * @param count 下滚行数  
+     */
     public static func scrollDown(count: UInt16) {
         builder("T", count.toString())
     }

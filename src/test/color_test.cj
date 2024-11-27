@@ -13,11 +13,12 @@ import ansies.csi.Style
 import ansies.macros.color
 import ansies.macros.styles
 
+import ansies.utils.ColorText
+
 @Test
 public func corlorTest() {
     let seq = Color.fbColor(TColor.RED, TColor.BLUE)
-    print(seq + "dddddd")
-    @Expect(seq, "\u{1b}[31;34m")
+    @Expect(seq, "\u{1b}[31;44m")
 }
 
 @Test
