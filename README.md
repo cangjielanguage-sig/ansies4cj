@@ -132,7 +132,8 @@
     gotoXY(41, 1)
 ```
 2. 文本输入效果图
-<img alt="" src="./doc/assets/readme/demo.png" style="display: inline-block;" width=3%/>
+
+<img alt="" src="./doc/assets/readme/demo.png" style="display: inline-block;" width=80%/>
 
 
 **[使用文档](doc/use.md)**
