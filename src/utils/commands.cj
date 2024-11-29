@@ -19,7 +19,15 @@ See the Mulan PSL v2 for more details.
  * @since 0.55.3
  */
 
-package ansies.csi
+package ansies.utils
+
+import ansies.csi.TColor
+import ansies.csi.Color
+import ansies.csi.TStyle
+import ansies.csi.Style
+import ansies.csi.Cursor
+import ansies.csi.Screen
+import ansies.csi.TCleanModel
 
 ///< 重置文本输出颜色控制命令
 public func resetCorlor(): Unit {
@@ -149,33 +157,33 @@ public func gotoPosition(row: UInt16, col: UInt16): Unit {
 ///< 清屏命令
 public func clear(delSaved!: Bool = false): Unit {
     if (delSaved) {
-        print(Screen.clear(CleanModel.ALL))
+        print(Screen.clear(TCleanModel.ALL))
     } else {
-        print(Screen.clear(CleanModel.ENTIRE))
+        print(Screen.clear(TCleanModel.ENTIRE))
     }
 }
 
 ///< 光标后面文本擦除命令
 public func clearAfter(): Unit {
-    print(Screen.clear(CleanModel.TOEND))
+    print(Screen.clear(TCleanModel.TOEND))
 }
 
 ///< 光标前面文本擦除命令
 public func clearBefore(): Unit {
-    print(Screen.clear(CleanModel.TOBEGIN))
+    print(Screen.clear(TCleanModel.TOBEGIN))
 }
 
 ///< 文本行擦除命令
 public func clearLine(): Unit {
-    print(Screen.clearLine(CleanModel.ENTIRE))
+    print(Screen.clearLine(TCleanModel.ENTIRE))
 }
 
 ///< 光标左侧文本擦除命令
 public func clearLeft(): Unit {
-    print(Screen.clearLine(CleanModel.TOBEGIN))
+    print(Screen.clearLine(TCleanModel.TOBEGIN))
 }
 
 ///< 光标右侧文本擦除命令
 public func clearRight(): Unit {
-    print(Screen.clearLine(CleanModel.TOEND))
+    print(Screen.clearLine(TCleanModel.TOEND))
 }

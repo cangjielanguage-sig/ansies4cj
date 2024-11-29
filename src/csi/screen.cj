@@ -35,11 +35,11 @@ import std.core.Equatable
  * 
  * 实现接口：ToString、Parsable、Equatable
  */
-public enum CleanModel <: ToString & Parsable<CleanModel> & Equatable<CleanModel> {
-    TOEND   |
-    TOBEGIN |
-    ENTIRE  |
-    ALL
+public enum TCleanModel <: ToString & Parsable<TCleanModel> & Equatable<TCleanModel> {
+    TOEND   |   ///< 到尾部
+    TOBEGIN |   ///< 到头部
+    ENTIRE  |   ///< 完整
+    ALL         ///< 所有
 
     public func toString(): String {
         return match(this) {
@@ -50,11 +50,11 @@ public enum CleanModel <: ToString & Parsable<CleanModel> & Equatable<CleanModel
         }
     }
 
-    public operator func == (other: CleanModel): Bool {
+    public operator func == (other: TCleanModel): Bool {
         return this.toString() == other.toString()
     }
 
-    public static func parse(v: String): CleanModel {
+    public static func parse(v: String): TCleanModel {
         return match(v) {
             case "0" => TOEND
             case "1" => TOBEGIN
@@ -64,13 +64,12 @@ public enum CleanModel <: ToString & Parsable<CleanModel> & Equatable<CleanModel
         }
     }
 
-    public static func tryParse(v: String): Option<CleanModel> {
+    public static func tryParse(v: String): Option<TCleanModel> {
         try {
             return parse(v)
         } catch(_) {
             return None
         }
-
     }
 }
 
@@ -89,7 +88,7 @@ public class Screen {
      * - ENTIRE:    擦除整个屏幕的所有文本
      * - ALL:       擦除整个屏幕的所有文本，并清除回滚缓冲区中的所有内容
      */
-    public static func clear(model: CleanModel): String {
+    public static func clear(model: TCleanModel): String {
         builder("J", model.toString())
     }
 
@@ -103,10 +102,10 @@ public class Screen {
      * - TOBEGIN:   擦除光标到行首的所有文本
      * - ENTIRE:    擦除整光标所在行的所有文本
      */
-    public static func clearLine(model: CleanModel): String {
+    public static func clearLine(model: TCleanModel): String {
         var arg: String = model.toString()
-        if (model != CleanModel.TOBEGIN && model != CleanModel.TOBEGIN && model != CleanModel.ENTIRE) {
-            arg = CleanModel.ENTIRE.toString()
+        if (model != TCleanModel.TOBEGIN && model != TCleanModel.TOBEGIN && model != TCleanModel.ENTIRE) {
+            arg = TCleanModel.ENTIRE.toString()
         }
         builder("K", arg)
     }

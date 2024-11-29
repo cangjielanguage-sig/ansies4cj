@@ -11,23 +11,23 @@
 
 ## <img alt="" src="./doc/assets/readme/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
 
-基于ANSI转义序列，仓颉语言控制台应用程序中，设置输出文本的颜色、样式、输出位置和屏幕区域擦除等，以美化用户界面。
-
-光标：
-屏幕：字符路径为水平方向
+以ANSI转义序列生成为基础，实现仓颉语言控制台应用程序中输出文本的颜色、样式、输出位置和屏幕区域擦除等功能，以提升UI质量和用户体验。
 
 ### 1.1 项目特性
-- 🚀 ANSI转义序列字符串生成
-- 💡 支持3-bit/4-bit/8-bit/24-bit 色彩
-- 💡 支持3/4-bit颜色的按名使用
-- 💡 支持输出文本的样式设置
-- 💡 支持光标位置设置
-- 💡 支持屏幕区域擦除
-- 💪 序列的函数化支持
-- 💪 支持宏
++ 🚀 ANSI转义序列生成
++ 💡 支持8/16/256/24bit颜色模式
++ 💡 支持粗体、斜体、模糊、隐藏、闪烁、下划线、删除线、反转等样式的设置和重置
++ 💡 支持光标移动
++ 💡 支持屏幕区域擦除
++ 💪 ANSI转义序列的函数式命令
++ 💪 支持宏
++ 💪 文本输出控制快捷工具类（ColorText）
 
 ### 1.2 项目计划
-1. [ ] 支持自定义配置
+1. [ ] ANSI转义序列生成，基于ANSI转义序列的文本输出控制
+2. [ ] 文本屏幕窗口（SDI）
+3. [ ] 文本屏幕窗口（MDI）
+4. [ ] 多线程支持
 
 ## <img alt="" src="./doc/assets/readme/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
 
@@ -40,25 +40,27 @@
 ├── CHANGELOG.md
 ├── cjpm.toml
 ├── doc
-    └── assets
-      └── example.png       文档中使用的图片等
-    └── design.md           设计方案
+    ├── assets
+      └── ...               文档中使用的图片等资源       
+    ├── design.md           设计方案
     └── feature_api.md      接口说明
-|
-└── src
-    └── macros
+├── src
+    ├── macros
       └── csi_marcos.cj     基于转义序列的输出控制宏集合
-    └── csi
-        └── csi_builder.cj  转义序列构造器
-        └── tcolor.cj       颜色枚举类型定义
-        └── color.cj        颜色设置序列生成
-        └── tstyle.cj       样式枚举类型定义
-        └── style.cj        样式设置序列生成
-        └── cusor.cj        光标控制序列生成
-        └── screen.cj       屏幕擦除控制序列生成
+    ├── csi
+        ├── csi_builder.cj  转义序列构造器
+        ├── tcolor.cj       颜色枚举类型定义
+        ├── color.cj        颜色设置序列生成
+        ├── tstyle.cj       样式枚举类型定义
+        ├── style.cj        样式设置序列生成
+        ├── cusor.cj        光标控制序列生成
+        ├── screen.cj       屏幕擦除控制序列生成
         └── commands.cj     转义序列的函数化支持
+    ├── utils
+        └── color_text.cj   文本输出控制快捷工具类
     └── test
-        └── csi_builder.cj  转义序列构造器
+        └── color_test.cj   ANSI转义序列颜色控制序列测试
+└── ...
 ```
 
 ## <img alt="" src="./doc/assets/readme/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
@@ -74,7 +76,7 @@
 ### 3.3 功能示例
 1. 示例代码
 
-```
+```cangjie
     clear()  //清屏
     println("3/4-bit color text output.") 
     print(Color.fbColor(RED, BLACK)) //打印控制序列
@@ -136,12 +138,12 @@
 <img alt="" src="./doc/assets/readme/demo.png" style="display: inline-block;" width=80%/>
 
 
-**[使用文档](doc/use.md)**
+**[使用文档](doc/design.md)**
 
 ## <img alt="" src="./doc/assets/readme/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 4 参与贡献
 
 本项目由 vchuoshen6 实现并维护。技术支持和意见反馈请提Issue。
 
-本项目基于 木兰许可证 2.0，欢迎给我们提交PR，欢迎参与任何形式的贡献。
+本项目基于 木兰宽松许可证 2.0，欢迎给我们提交PR，欢迎参与任何形式的贡献。
 
-本项目commiter：[@dvchuoshen6](https://gitcode.com/vchuoshen6)
+本项目commiter：[@vchuoshen6](https://gitcode.com/vchuoshen6)

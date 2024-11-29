@@ -31,7 +31,7 @@ import ansies.csi.TStyle
 import ansies.csi.Style
 import ansies.csi.Cursor
 import ansies.csi.Screen
-import ansies.csi.CleanModel
+import ansies.csi.TCleanModel
 
 /**@fn tryParse
  * @brief 3Byte数据的元组类型解析
@@ -295,6 +295,6 @@ public macro clearScreen(input: Tokens): Tokens {
         throw IllegalArgumentException("清除屏幕不需要参数！")
     }
     return quote(
-        print( $(Screen.clear(CleanModel.ALL)) )
+        print( $(Screen.clear(TCleanModel.ALL)) )
     )
 }
