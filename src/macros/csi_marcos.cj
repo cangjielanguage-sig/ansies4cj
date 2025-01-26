@@ -23,7 +23,7 @@ macro package ansies.macros
 import std.ast.Tokens
 import std.ast.*
 import std.convert.Parsable
-import std.unicode.UnicodeExtension
+import std.unicode.UnicodeStringExtension
 
 import ansies.csi.Color
 import ansies.csi.TColor
