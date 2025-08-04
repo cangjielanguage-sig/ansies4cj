@@ -21,6 +21,11 @@ See the Mulan PSL v2 for more details.
  
 package ansies.csi
 
+import std.collection.Set
+
+import ansies.core.CSI
+import ansies.core.Modifier
+
 ///< 样式控制功能名称
 let FUNCTIONNAME: String = "m"
 
@@ -36,7 +41,15 @@ public class Style {
      * @param 样式列表
      */
     public static func styles(ss: Array<TStyle>): String {
-        builder(FUNCTIONNAME, Array<String>(ss.size, {i => ss[i].toSetCode()}))
+        csiBuilder(FUNCTIONNAME, Array<String>(ss.size, {i => ss[i].toSetCode()}))
+    }
+    public static func set(ms: Set<Modifier>): String {
+        if (ms.isEmpty()) { return "" }
+        var seq: String = CSI
+        for (m in ms.iterator()) {
+            seq += m.toSetCode() + ";"
+        }
+        return seq[0 .. (seq.size - 1)] + "\u{6D}"
     }
 
     /**@fn styles
@@ -47,6 +60,15 @@ public class Style {
      * @param 样式列表
      */
     public static func unstyles(ss: Array<TStyle>): String {
-        builder(FUNCTIONNAME, Array<String>(ss.size, {i => ss[i].toUnsetCode()}))
+        csiBuilder(FUNCTIONNAME, Array<String>(ss.size, {i => ss[i].toUnsetCode()}))
+    }
+
+    public static func unset(ms: Set<Modifier>): String {
+        if (ms.isEmpty()) { return "" }
+        var seq = CSI
+        for (m in ms.iterator()) {
+            seq += m.toResetCode() + ";"
+        }
+        return seq[0 .. (seq.size - 1)] + "\u{6D}"
     }
 }

@@ -23,15 +23,14 @@ macro package ansies.macros
 import std.ast.Tokens
 import std.ast.*
 import std.convert.Parsable
-import std.unicode.UnicodeStringExtension
+import std.collection.ArrayList
 
-import ansies.csi.Color
-import ansies.csi.TColor
-import ansies.csi.TStyle
-import ansies.csi.Style
+import ansies.core.ColorName
+import ansies.core.Modifier
 import ansies.csi.Cursor
 import ansies.csi.Screen
-import ansies.csi.TCleanModel
+import ansies.csi.Color
+import ansies.core.CleanModel
 
 /**@fn tryParse
  * @brief 3Byte数据的元组类型解析
@@ -42,20 +41,22 @@ import ansies.csi.TCleanModel
  * @return 包含3个Byte数据的元组
  * @throws 参数类型或参数个数不匹配
  */
+ /* 不再使用 
 func tryParse(v: String): ?(Byte, Byte, Byte) {
-    let v1 = v[1 .. (v.size - 1)].split(",")
+    let v1 = v[1 .. (v.size - 1)].split(",", removeEmpty: true)
     if (v1.size != 3) {
         throw IllegalArgumentException("参数个数不匹配！")
     }
-    if (let Some(r) <- Byte.tryParse(v1[0].trim())) {
-        if (let Some(g) <- Byte.tryParse(v1[1].trim())) {
-            if (let Some(b) <- Byte.tryParse(v1[2].trim())) {
+    if (let Some(r) <- Byte.tryParse(v1[0])) {
+        if (let Some(g) <- Byte.tryParse(v1[1])) {
+            if (let Some(b) <- Byte.tryParse(v1[2])) {
                 return (r, g, b)
             }
         }
     }
     throw IllegalArgumentException("参数类型不匹配！")
 }
+*/
 
 /**@macro color
  * @brief 颜色设置宏
@@ -65,61 +66,43 @@ func tryParse(v: String): ?(Byte, Byte, Byte) {
  * @param 标识符序列
  * @return 输出文本颜色控制命令
  * @throws 参数个数或参数类型不匹配
- * @note 支持TColor表示的3/4-bit颜色、Byte表示的256色、元组表示的真彩颜色
+ * @note 支持ColorName，以及使用字节值表示的3/4-bit颜色、256色、元组表示的真彩颜色，暂不支持16、256色彩的名称,
+ *       颜色名称可以添加"bright"，以支持16色名称
  */
 public macro color(input: Tokens): Tokens {
-    let inputStr = input.toString().trim()
-    var colors: Array<String>
-    if (inputStr.startsWith("(")) {
-        colors = Array<String>(2, repeat: "")
-        var idx = 0
-        while (idx < inputStr.size) {
-            if (Rune(inputStr[idx]) == r')') {
-                colors[0] = inputStr[0 .. (idx + 1)]
-                break;
-            }
-            idx ++
+    var colors = ArrayList<String>()
+    for (token in input) {
+        if (token.kind == TokenKind.LPAREN || token.kind == TokenKind.RPAREN || token.kind == TokenKind.COMMA) {
+            continue
         }
-        while (idx < inputStr.size) {
-            if (Rune(inputStr[idx]) == r'(') {
-                colors[1] = inputStr[idx .. inputStr.size]
-                break;
-            }
-            idx ++
+        colors.add(token.value)
+    }
+
+    if (colors.size == 1) {
+        if (colors[0].startsWith("Bright")) {
+            let len = colors[0].size
+            return quote(
+                env.getStdOut().write(Color.foreground($(colors[0][6 .. len]), isBright: true))
+            )
         }
+        return quote(
+            env.getStdOut().write(Color.foreground($(input)))
+        )
+    } else if (colors.size == 3) {
+        return quote(
+            env.getStdOut().write(Color.foreground($(input)))
+        )
+    } else if (colors.size == 2) {
+        return quote(
+            env.getStdOut().write(Color.fbColor($(input)))
+        )
+    } else if (colors.size == 6) {
+        return quote(
+            env.getStdOut().write(Color.fbColor($(input)))
+        )
     } else {
-        colors = inputStr.split(",", removeEmpty: true)
+        throw(IllegalArgumentException())
     }
-
-    if (colors.size != 2) {
-        throw IllegalArgumentException("需要两个参数！")
-    }
-
-    if (let Some(fg) <- TColor.tryParse(colors[0].trim())) {
-        if (let Some(bg) <- TColor.tryParse(colors[1].trim())) {
-            return quote(
-                print( $(Color.fbColor(fg, bg)) )
-            )
-        }
-    }
-
-    if (let Some(fg) <- Byte.tryParse(colors[0].trim())) {
-        if (let Some(bg) <- Byte.tryParse(colors[1].trim())) {           
-            return quote(
-                print( $(Color.foreground(fg) + Color.background(bg)) )
-            )
-        }
-    }
-
-    if (let Some(fg) <- tryParse(colors[0].trim())) {
-        if (let Some(bg) <- tryParse(colors[1].trim())) {           
-            return quote(
-                print( $(Color.foreground(fg[0], fg[1], fg[2]) + Color.background(bg[0], bg[1], bg[2])) )
-            )
-        }
-    }
-
-    throw IllegalArgumentException("参数不匹配！")
 }
 
 /**@macro foreground
@@ -130,29 +113,23 @@ public macro color(input: Tokens): Tokens {
  * @param 标识符
  * @return 输出文本前景色控制命令
  * @throws 参数个数或参数类型不匹配
- * @note 支持TColor表示的3/4-bit颜色、Byte表示的256色、元组表示的真彩颜色
+ * @note 支持ColorName，以及使用字节值表示的3/4-bit颜色、256色、元组表示的真彩颜色，暂不支持16、256色彩的名称,
+ *       颜色名称可以添加"bright"，以支持16色名称
  */
 public macro foreground(input: Tokens): Tokens {
-    let v = input.toString().trim()
-    if (let Some(color) <- TColor.tryParse(v)) {
-        return quote(
-            print( $(Color.foreground(color)) )
-        )
+    if (input.size == 1) {
+        if (input[0].value.startsWith("Bright")) {
+            let arg = Token(TokenKind.IDENTIFIER, input[0].value[6 .. input[0].value.size])
+            return quote(
+                env.getStdOut().write(Color.foreground($(arg), isBright: true))
+            )
+        }
+        return quote( env.getStdOut().write(Color.foreground($(input))) )
+    } else if (input.size == 5) {
+        return quote(env.getStdOut().write(Color.foreground($(input))))
+    } else {
+        throw IllegalArgumentException("参数数量或参数类型不匹配")
     }
-
-    if (let Some(color) <- Byte.tryParse(v)) {
-        return quote(
-            print( $(Color.foreground(color)) )
-        )
-    }
-
-    if (let Some(color) <- tryParse(v)) {
-        return quote(
-            print( $(Color.foreground(color[0], color[1], color[2])) )
-        )
-    }
-
-    throw IllegalArgumentException("参数数量或参数类型不匹配")
 }
 
 /**@macro background
@@ -166,26 +143,17 @@ public macro foreground(input: Tokens): Tokens {
  * @note 支持TColor表示的3/4-bit颜色、Byte表示的256色、元组表示的真彩颜色
  */
 public macro background(input: Tokens): Tokens {
-    let v = input.toString().trim()
-    if (let Some(color) <- TColor.tryParse(v)) {
-        return quote(
-            print( $(Color.background(color)) )
-        )
+    if (input.size == 1) {
+        if (input[0].value.startsWith("Bright")) {
+            let len = input[0].value.size
+            return quote(env.getStdOut().write(Color.background($(input[0].value[6 .. len]), isBright: true)))
+        }
+        return quote(env.getStdOut().write(Color.background($(input))))
+    } else if (input.size == 5) {
+        return quote(env.getStdOut().write(Color.background($(input))))
+    } else {
+        throw IllegalArgumentException("参数数量或参数类型不匹配")
     }
-
-    if (let Some(color) <- Byte.tryParse(v)) {
-        return quote(
-            print( $(Color.background(color)) )
-        )
-    }
-
-    if (let Some(color) <- tryParse(v)) {
-        return quote(
-            print( $(Color.background(color[0], color[1], color[2])) )
-        )
-    }
-
-    throw IllegalArgumentException("参数数量或参数类型不匹配")
 }
 
 /**@macro styles
@@ -198,12 +166,7 @@ public macro background(input: Tokens): Tokens {
  * @throws 参数个数或参数类型不匹配
  */
 public macro styles(input: Tokens): Tokens {
-    let inputs = input.toString().split(",")
-    let ss = Array<TStyle>(inputs.size, {i => TStyle.parse(inputs[i].trim())})
-    return quote(
-        print( $(Style.styles(ss)) )
-    )
-}
+    return quote(env.getStdOut().write(Style.set(HashSet<Modifier>($(input)))))}
 
 /**@macro unstyles
  * @brief 样式重置宏
@@ -215,11 +178,7 @@ public macro styles(input: Tokens): Tokens {
  * @throws 参数个数或参数类型不匹配
  */
 public macro unstyles(input: Tokens): Tokens {
-    let inputs = input.toString().split(",")
-    let ss = Array<TStyle>(inputs.size, {i => TStyle.parse(inputs[i].trim())})
-    return quote(
-        print( $(Style.unstyles(ss)) )
-    )
+    return quote(env.getStdOut().write(Style.unset(HashSet<Modifier>($(input)))))
 }
 
 /**@macro gotoxy
@@ -231,10 +190,7 @@ public macro unstyles(input: Tokens): Tokens {
  * @return 输出移动光标的控制命令
  */
 public macro gotoxy(input: Tokens): Tokens {
-    let pos = Array<UInt16>(2, {i => UInt16.parse(input[i].value.trim())})
-    return quote(
-        print( $(Cursor.position(pos[0], pos[1])) )
-    )
+    quote(env.getStdOut().write(Cursor.to($(input))))
 }
 
 /**@macro scrollDown
@@ -246,9 +202,7 @@ public macro gotoxy(input: Tokens): Tokens {
  * @return 输出文本行下滚的控制命令
  */
 public macro scrollDown(input: Tokens): Tokens {
-    return quote(
-        print( $(Screen.scrollDown(UInt16.parse(input[0].value.trim()))) )
-    )
+    return quote(env.getStdOut().write(Screen.scrollDown($(input))))
 }
 
 /**@macro scrollDown
@@ -260,9 +214,7 @@ public macro scrollDown(input: Tokens): Tokens {
  * @return 输出文本行上滚的控制命令
  */
 public macro scrollUp(input: Tokens): Tokens {
-    return quote(
-        print( $(Screen.scrollUp(UInt16.parse(input[0].value.trim()))) )
-    )
+    return quote(env.getStdOut().write(Screen.scrollUp($(input))))
 }
 
 /**@macro resetAll
@@ -278,7 +230,8 @@ public macro resetALL(input: Tokens): Tokens {
         throw IllegalArgumentException("重置输出不需要参数！")
     }
     return quote(
-        print( $(Color.reset() + Cursor.reset()) )
+        env.getStdOut().write(Color.reset())
+        env.getStdOut().write(Cursor.reset())
     )
 }
 
@@ -294,7 +247,5 @@ public macro clearScreen(input: Tokens): Tokens {
     if (input.size > 0) {
         throw IllegalArgumentException("清除屏幕不需要参数！")
     }
-    return quote(
-        print( $(Screen.clear(TCleanModel.ALL)) )
-    )
+    return quote(env.getStdOut().write(Screen.clear(CleanModel.ALL)))
 }

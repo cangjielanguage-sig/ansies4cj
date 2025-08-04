@@ -25,6 +25,8 @@ import std.convert.Parsable
 import std.core.ToString
 import std.core.Equatable
 
+import ansies.core.*
+
 /**@enum ClenaModel
  * @brief 清除模式
  * @details 定义文本屏幕的清除模式
@@ -89,8 +91,9 @@ public class Screen {
      * - ALL:       擦除整个屏幕的所有文本，并清除回滚缓冲区中的所有内容
      */
     public static func clear(model: TCleanModel): String {
-        builder("J", model.toString())
+        csiBuilder("J", model.toString())
     }
+    public static func clear(model: CleanModel): String { ED(model.toString()) }
 
     /**@fn clearLine
      * @brief 擦除光标所在行的区域
@@ -107,7 +110,10 @@ public class Screen {
         if (model != TCleanModel.TOBEGIN && model != TCleanModel.TOBEGIN && model != TCleanModel.ENTIRE) {
             arg = TCleanModel.ENTIRE.toString()
         }
-        builder("K", arg)
+        csiBuilder("K", arg)
+    }
+    public static func clearLine(model: CleanModel): String { 
+        if (model == CleanModel.ALL) { return "" } else { EL(model.toString()) }
     }
 
     /**@fn scrollup
@@ -118,8 +124,9 @@ public class Screen {
      * @param count 上滚行数  
      */
     public static func scrollUp(count: UInt16) {
-        builder("S", count.toString())
+        csiBuilder("S", count.toString())
     }
+    public static func scrollUp(count: Int64) { SU(count.toString()) }
 
     /**@fn scrollup
      * @brief 下滚屏幕
@@ -129,6 +136,11 @@ public class Screen {
      * @param count 下滚行数  
      */
     public static func scrollDown(count: UInt16) {
-        builder("T", count.toString())
+        csiBuilder("T", count.toString())
     }
+    public static func scrollDown(count: Int64) { SD(count.toString()) }
+
+    public static func scrollLeft(count: Int64) { SL(count.toString()) }
+
+    public static func scrollRight(count: Int64) { SR(count.toString()) }
 }

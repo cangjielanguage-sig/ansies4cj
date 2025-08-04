@@ -21,6 +21,10 @@ See the Mulan PSL v2 for more details.
 
 package ansies.csi
 
+import ansies.core.SGR
+import ansies.core.Modifier
+import ansies.core.ColorName
+
 ///< 控制功能名称
 let CORLORFUNCTION = "m"
 
@@ -32,14 +36,10 @@ let CORLORFUNCTION = "m"
  */
 public class Color {
     ///< 默认颜色控制序列
-    public static func default(): String {
-        builder(CORLORFUNCTION, "39")
-    }
+    public static func default(): String { SGR(Modifier.DefaultColor.toSetCode())}
 
     ///< 颜色重置控制序列
-    public static func reset(): String {
-        builder(CORLORFUNCTION, "0")
-    }
+    public static func reset(): String { SGR("0") }
     
     /**@fn foreground
      * @brief 前景色控制序列生成函数
@@ -49,7 +49,48 @@ public class Color {
      * @param 控制序列
      */
     public static func foreground(color: TColor): String {
-        builder(CORLORFUNCTION, color.toForeground())
+        csiBuilder(CORLORFUNCTION, color.toForeground())
+    }
+
+    /**@fn background
+     * @brief 背景色控制序列生成函数
+     * 
+     * @details 以给定的背景色枚举值生成前景色控制序列
+     * @param 背景色
+     * @param 控制序列
+     */
+    public static func background(color: TColor): String {
+        csiBuilder(CORLORFUNCTION, color.toBackground())
+    }
+
+    /**@fn fbColor
+     * @brief 前背景色控制序列生成函数
+     * 
+     * @details 以给定的前背景色枚举值生成前景色控制序列
+     * @param 前景色
+     * @param 背景色
+     * @param 控制序列
+     */
+    public static func fbColor(f: TColor, b: TColor): String {
+        csiBuilder(CORLORFUNCTION, f.toForeground(), b.toBackground())
+    }
+
+    public static func foreground(color: Modifier): String { //这里需要注意使用的修饰符号
+        if (Modifier.isColorModifier(color)) {
+            return SGR(color.toSetCode())
+        }
+        return ""
+    }
+
+    /**@fn foreground
+     * @brief 前景色控制序列生成函数
+     * 
+     * @details 以给定的前景色枚举值生成前景色控制序列
+     * @param 前景色
+     * @param 控制序列
+     */
+    public static func foreground(color: ColorName): String {
+        return SGR(Modifier.FgColor(color).toSetCode())
     }
 
     /**@fn foreground
@@ -60,7 +101,10 @@ public class Color {
      * @param 控制序列
      */
     public static func foreground(color: Byte): String {
-        builder(CORLORFUNCTION, "38", "5", color.toString())
+        if (color < 16) {
+            SGR(Modifier.FgColor4(color).toSetCode())
+        }
+        return SGR(Modifier.FgColor8(color).toSetCode())
     }
 
     /**@fn foreground
@@ -73,7 +117,15 @@ public class Color {
      * @param 控制序列
      */
     public static func foreground(R: Byte, G: Byte, B: Byte): String {
-        builder(CORLORFUNCTION, "38", "2", R.toString(), G.toString(), B.toString())
+        SGR(Modifier.FgColor24(R, G, B).toSetCode())
+    }
+
+
+    public static func background(color: Modifier): String { //这里需要注意使用的修饰符号
+        if (Modifier.isColorModifier(color)) {
+            return SGR(color.toSetCode())
+        }
+        return ""
     }
 
     /**@fn background
@@ -83,8 +135,8 @@ public class Color {
      * @param 背景色
      * @param 控制序列
      */
-    public static func background(color: TColor): String {
-        builder(CORLORFUNCTION, color.toBackground())
+    public static func background(color: ColorName): String {
+        return SGR(Modifier.BgColor(color).toSetCode())
     }
 
     /**@fn foreground
@@ -95,7 +147,10 @@ public class Color {
      * @param 控制序列
      */
     public static func background(color: Byte): String {
-        builder(CORLORFUNCTION, "48", "5", color.toString())
+        if (color < 16) {
+            SGR(Modifier.BgColor4(color).toSetCode())
+        }
+        return SGR(Modifier.BgColor8(color).toSetCode())
     }
 
     /**@fn foreground
@@ -108,7 +163,7 @@ public class Color {
      * @param 控制序列
      */
     public static func background(R: Byte, G: Byte, B: Byte): String {
-        builder(CORLORFUNCTION, "48", "2", R.toString(), G.toString(), B.toString())
+        SGR(Modifier.BgColor24(R, G, B).toSetCode())
     }
 
     /**@fn fbColor
@@ -119,7 +174,16 @@ public class Color {
      * @param 背景色
      * @param 控制序列
      */
-    public static func fbColor(f: TColor, b: TColor): String {
-        builder(CORLORFUNCTION, f.toForeground(), b.toBackground())
+    public static func fbColor(f: ColorName, b: ColorName): String {
+        SGR(Modifier.BgColor(b).toSetCode(), Modifier.FgColor(f).toSetCode())
     }
+
+    public static func fbColor(fg: Byte, bg: Byte): String {
+        SGR(Modifier.BgColor8(bg).toSetCode(), Modifier.FgColor8(fg).toSetCode())
+    }
+
+    public static func fbColor(fg: (Byte, Byte, Byte), bg: (Byte, Byte, Byte)): String {
+        SGR(Modifier.BgColor24(bg[0], bg[1], bg[2]).toSetCode(), Modifier.FgColor24(fg[0], fg[1], fg[2]).toSetCode())
+    }
+
 }

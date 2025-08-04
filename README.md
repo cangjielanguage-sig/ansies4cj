@@ -48,16 +48,16 @@
     ├── macros
       └── csi_marcos.cj     基于转义序列的输出控制宏集合
     ├── csi
-        ├── csi_builder.cj  转义序列构造器
-        ├── tcolor.cj       颜色枚举类型定义
-        ├── color.cj        颜色设置序列生成
-        ├── tstyle.cj       样式枚举类型定义
-        ├── style.cj        样式设置序列生成
-        ├── cusor.cj        光标控制序列生成
-        ├── screen.cj       屏幕擦除控制序列生成
-        └── commands.cj     转义序列的函数化支持
+        ├── csi_builder.cj  转义序列构造器(为旧版本保留)
+        ├── tcolor.cj       颜色枚举类型定义(未来版本即将废弃不再使用，使用ColorName替代)
+        ├── color.cj        颜色设置序列生成器
+        ├── tstyle.cj       样式枚举类型定义(未来版本即将废弃不再使用，使用Modifier替代)
+        ├── style.cj        样式设置序列生成器
+        ├── cusor.cj        光标控制序列生成器
+        └── screen.cj       屏幕擦除控制序列生成器
     ├── utils
-        └── color_text.cj   文本输出控制快捷工具类
+        ├── color_text.cj   文本输出控制快捷工具类
+        └── commands.cj     转义序列的函数化支持
     └── test
         └── color_test.cj   ANSI转义序列颜色控制序列测试
 └── ...

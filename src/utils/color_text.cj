@@ -1,10 +1,16 @@
 package ansies.utils
 
+import std.collection.Set
+import std.collection.HashSet
+import std.env
+
 import ansies.csi.TColor
 import ansies.csi.Color
 import ansies.csi.TStyle
 import ansies.csi.Style
 import ansies.csi.Cursor
+import ansies.core.ColorName
+import ansies.core.Modifier
 
 ///< 字符串功能扩展，颜色、样式设置，打印在指定位置等
 public class ColorText {
@@ -20,17 +26,27 @@ public class ColorText {
         return this
     }
 
+    public func color(f: ColorName, b: ColorName): ColorText {
+        prefix += Color.fbColor(f, b)
+        return this
+    }
+
     public func color(f: Byte, b: Byte): ColorText {
-        prefix += Color.foreground(f) + Color.background(b)
+        prefix += Color.fbColor(f, b)
         return this
     }
 
     public func color(f: (Byte, Byte, Byte), b: (Byte, Byte, Byte)): ColorText {
-        prefix += Color.foreground(f[0], f[1], f[2]) + Color.background(b[0], b[1], b[2])
+        prefix += Color.fbColor(f, b)
         return this
     }
 
     public func foreground(c: TColor): ColorText {
+        prefix += Color.foreground(c)
+        return this
+    }
+
+    public func foreground(c: ColorName): ColorText {
         prefix += Color.foreground(c)
         return this
     }
@@ -50,6 +66,11 @@ public class ColorText {
         return this
     }
 
+    public func background(c: ColorName): ColorText {
+        prefix += Color.background(c)
+        return this
+    }
+
     public func background(c: Byte): ColorText {
         prefix += Color.background(c)
         return this
@@ -65,8 +86,18 @@ public class ColorText {
         return this
     }
 
+    public func styles(args: Array<Modifier>): ColorText {
+        prefix += Style.set(HashSet<Modifier>(args))
+        return this
+    }
+
+    public func styles(ss: Set<Modifier>): ColorText {
+        prefix += Style.set(ss)
+        return this
+    }
+
     public func printAt(row: UInt16, col: UInt16): Unit {
-        print(prefix + Cursor.position(row, col) + text)
+        env.getStdOut().write(prefix + Cursor.to(Int64(row), Int64(col)) + text)
     }
 
     public func printRightAt(row: UInt16, col: UInt16): Unit {

@@ -21,6 +21,10 @@ See the Mulan PSL v2 for more details.
 
 package ansies.utils
 
+import std.env
+import std.collection.Set
+
+import ansies.core.*
 import ansies.csi.TColor
 import ansies.csi.Color
 import ansies.csi.TStyle
@@ -31,159 +35,172 @@ import ansies.csi.TCleanModel
 
 ///< 重置文本输出颜色控制命令
 public func resetCorlor(): Unit {
-    print(Color.reset())
+    env.getStdOut().write(Color.reset())
 }
 
 ///< 默认文本输出颜色控制命令
 public func setDefaultColor(): Unit {
-    print(Color.default())
+    env.getStdOut().write(Color.default())
 }
 
 ///< 文本输出前景色和背景色控制命令（3/4-bit颜色）
 public func setColor(f: TColor, b: TColor): Unit {
-    print(Color.fbColor(f, b))
+    env.getStdOut().write(Color.fbColor(f, b))
 }
+public func setColor(f: ColorName, b: ColorName): Unit {
+    env.getStdOut().write(Color.fbColor(f, b))
+}
+
 
 ///< 文本输出前景色和背景色控制命令（8-bit颜色）
 public func setColor(f: Byte, b: Byte): Unit {
-    print(Color.foreground(f) + Color.background(b))
+    env.getStdOut().write(Color.fbColor(f, b))
 }
 
 ///< 文本输出前景色和背景色控制命令（24-bit颜色）
 public func setColor(f: (Byte, Byte, Byte), b: (Byte, Byte, Byte)): Unit {
-    print(Color.foreground(f[0], f[1], f[2]) + Color.background(b[0], b[1], b[2]))
+    env.getStdOut().write(Color.fbColor(f, b))
 }
 
 ///< 文本输出前景色控制命令（3/4-bit颜色）
 public func setForeground(c: TColor): Unit {
-    print(Color.foreground(c))
+    env.getStdOut().write(Color.foreground(c))
 }
 
 ///< 文本输出前景色控制命令（8-bit颜色）
 public func setForeground(c: Byte): Unit {
-    print(Color.foreground(c))
+    env.getStdOut().write(Color.foreground(c))
 }
 
 ///< 文本输出前景色控制命令（24-bit颜色）
 public func setForeground(R: Byte, G: Byte, B: Byte): Unit {
-    print(Color.foreground(R, G, B))
+    env.getStdOut().write(Color.foreground(R, G, B))
 }
 
 ///< 文本输出背景色控制命令（3/4-bit颜色）
 public func setBackground(c: TColor): Unit {
-    print(Color.background(c))
+    env.getStdOut().write(Color.background(c))
+}
+public func setBackground(c: ColorName): Unit {
+    env.getStdOut().write(Color.background(c))
 }
 
 ///< 文本输出背景色控制命令（8-bit颜色）
 public func setBackground(c: Byte): Unit {
-    print(Color.background(c))
+    env.getStdOut().write(Color.background(c))
 }
 
 ///< 文本输出背景色控制命令（24-bit颜色）
 public func setBackground(R: Byte, G: Byte, B: Byte): Unit {
-    print(Color.background(R, G, B))
+    env.getStdOut().write(Color.background(R, G, B))
 }
 
 ///< 文本输出样式控制命令
 public func setStyles(ss: Array<TStyle>): Unit {
-    print(Style.styles(ss))
+    env.getStdOut().write(Style.styles(ss))
+}
+public func setStyles(ss: Set<Modifier>): Unit {
+    env.getStdOut().write(Style.set(ss))
 }
 
 ///< 文本输出样式重置命令
 public func unsetStyles(ss: Array<TStyle>): Unit {
-    print(Style.unstyles(ss))
+    env.getStdOut().write(Style.unstyles(ss))
+}
+public func unsetStyles(ss: Set<Modifier>): Unit {
+    env.getStdOut().write(Style.unset(ss))
 }
 
 ///< 光标重置控制命令
 public func resetCursor(): Unit {
-    print(Cursor.reset())
+    env.getStdOut().write(Cursor.reset())
 }
 
 ///< 开启光标显示控制命令
 public func showCursor(): Unit {
-    print(Cursor.show())
+    env.getStdOut().write(Cursor.show())
 }
 
 ///< 光标隐藏控制命令
 public func hideCursor(): Unit {
-    print(Cursor.hide())
+    env.getStdOut().write(Cursor.hide())
 }
 
 ///< 上移光标N行的控制命令
 public func moveUp(lines: UInt16): Unit {
-    print(Cursor.up(lines))
+    env.getStdOut().write(Cursor.up(Int64(lines)))
 }
 
 ///< 下移光标N行的控制命令
 public func moveDown(lines: UInt16): Unit {
-    print(Cursor.up(lines))
+    env.getStdOut().write(Cursor.down(Int64(lines)))
 }
 
 ///< 前移光标N位的控制命令
 public func moveForward(count: UInt16): Unit {
-    print(Cursor.up(count))
+    env.getStdOut().write(Cursor.forward(Int64(count)))
 }
 
 ///< 后移光标N位的控制命令
 public func moveBack(count: UInt16): Unit {
-    print(Cursor.up(count))
+    env.getStdOut().write(Cursor.back(Int64(count)))
 }
 
 ///< 下移N行且到行首的控制命令
 public func gotoNextLines(count: UInt16): Unit {
-    print(Cursor.nextLines(count))
+    env.getStdOut().write(Cursor.next(Int64(count)))
 }
 
 ///< 上移N行且到行首的控制命令
 public func gotoPrevLines(count: UInt16): Unit {
-    print(Cursor.previousLines(count))
+    env.getStdOut().write(Cursor.previous(Int64(count)))
 }
 
 ///< 移动光标到指定列的控制命令
 public func gotoColumen(col: UInt16): Unit {
-    print(Cursor.horizontalAbsolute(col))
+    env.getStdOut().write(Cursor.toCol(Int64(col)))
 }
 
 ///< 移动光标到指定行和列的控制命令
 public func gotoXY(row: UInt16, col: UInt16): Unit {
-    print(Cursor.position(row, col))
+    env.getStdOut().write(Cursor.to(Int64(row), Int64(col)))
 }
 
 ///< 移动光标到指定行和列的控制命令
 public func gotoPosition(row: UInt16, col: UInt16): Unit {
-    print(Cursor.horizontalVerticalPosition(row, col))
+    env.getStdOut().write(Cursor.goto(Int64(row), Int64(col)))
 }
 
 ///< 清屏命令
 public func clear(delSaved!: Bool = false): Unit {
     if (delSaved) {
-        print(Screen.clear(TCleanModel.ALL))
+        env.getStdOut().write(Screen.clear(CleanModel.ALL))
     } else {
-        print(Screen.clear(TCleanModel.ENTIRE))
+        env.getStdOut().write(Screen.clear(CleanModel.ENTIRE))
     }
 }
 
 ///< 光标后面文本擦除命令
 public func clearAfter(): Unit {
-    print(Screen.clear(TCleanModel.TOEND))
+    env.getStdOut().write(Screen.clear(CleanModel.TOEND))
 }
 
 ///< 光标前面文本擦除命令
 public func clearBefore(): Unit {
-    print(Screen.clear(TCleanModel.TOBEGIN))
+    env.getStdOut().write(Screen.clear(CleanModel.TOBEGIN))
 }
 
 ///< 文本行擦除命令
 public func clearLine(): Unit {
-    print(Screen.clearLine(TCleanModel.ENTIRE))
+    env.getStdOut().write(Screen.clearLine(CleanModel.ENTIRE))
 }
 
 ///< 光标左侧文本擦除命令
 public func clearLeft(): Unit {
-    print(Screen.clearLine(TCleanModel.TOBEGIN))
+    env.getStdOut().write(Screen.clearLine(CleanModel.TOBEGIN))
 }
 
 ///< 光标右侧文本擦除命令
 public func clearRight(): Unit {
-    print(Screen.clearLine(TCleanModel.TOEND))
+    env.getStdOut().write(Screen.clearLine(CleanModel.TOEND))
 }

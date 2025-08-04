@@ -34,13 +34,6 @@ let CSINTRODUCER: String = "\u{1b}["
  * @return 转义序列字符串
  *
  */
-internal func builder(fname: String, args: Array<String>): String {
-    var argList: String = ""
-    if (args.size > 0) {
-        argList = args[0]
-        for(idx in 1 .. args.size) {
-            argList += ";" + args[idx]
-        }
-    }
-    return CSINTRODUCER + argList + fname
+public func csiBuilder(funcName: String, args: Array<String>): String {
+    return CSINTRODUCER + String.join(args, delimiter: ";") + funcName
 }

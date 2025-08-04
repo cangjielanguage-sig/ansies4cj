@@ -20,6 +20,8 @@ See the Mulan PSL v2 for more details.
  */
 package ansies.csi
 
+import ansies.core.*
+
 /**@class Cursor
  * @brief 文本光标控制序列构造器
  * 
@@ -28,19 +30,12 @@ package ansies.csi
  */
 public class Cursor {
     ///< 重置光标控制序列
-    public static func reset(): String {
-        builder("H")
-    }
+    public static func reset(): String { CSI + "H" }
 
     ///< 显示光标控制序列
-    public static func show(): String {
-        builder("h", "?25")
-    }
-
+    public static func show(): String { CSI + "?25h" }
     ///< 隐藏光标控制序列
-    public static func hide(): String {
-        builder("l", "?25")
-    }
+    public static func hide(): String { CSI + "?25l" }
 
     /**@fn up
      * @brief 上移光标N行
@@ -48,9 +43,7 @@ public class Cursor {
      * @details 以光标所在行为基准，将光标上移给定的行数
      * @param offset 相对于光标所在行的偏移量
      */
-    public static func up(offset: UInt16): String {
-        builder("A", offset.toString())
-    }
+    public static func up(offset: Int64): String { CUU(offset.toString()) }
 
     /**@fn down
      * @brief 下移光标N行
@@ -58,9 +51,7 @@ public class Cursor {
      * @details 以光标所在行为基准，将光标下移给定的行数
      * @param offset 相对于光标所在行的偏移量
      */
-    public static func down(offset: UInt16): String {
-        builder("B", offset.toString())
-    }
+    public static func down(offset: Int64): String { CUD(offset.toString()) }
 
     /**@fn forward
      * @brief 前移光标N列
@@ -68,9 +59,7 @@ public class Cursor {
      * @details 将光标向右移动给定数量的字符位置
      * @param offset 光标移动位数
      */
-    public static func forward(offset: UInt16): String {
-        builder("C", offset.toString())
-    }
+    public static func forward(offset: Int64): String { CUF(offset.toString()) }
 
     /**@fn back
      * @brief 后移光标N列
@@ -78,9 +67,7 @@ public class Cursor {
      * @details 将光标向左移动给定数量的字符位置
      * @param offset 光标移动位数
      */
-    public static func back(offset: UInt16): String {
-        builder("D", offset.toString())
-    }
+    public static func back(offset: Int64): String { CUB(offset.toString()) }
 
     /**@fn nextLines
      * @brief 下移光标N行且到行首
@@ -89,8 +76,10 @@ public class Cursor {
      * @param 下移的行数
      */
     public static func nextLines(count: UInt16): String {
-        builder("E", count.toString())
+        csiBuilder("E", count.toString())
     }
+
+    public static func next(count: Int64): String { CNL(count.toString())}
 
     /**@fn previousLines
      * @brief 上移光标N行且到行首
@@ -99,8 +88,9 @@ public class Cursor {
      * @param 上移的行数
      */
     public static func previousLines(count: UInt16): String {
-        builder("F", count.toString())
+        csiBuilder("F", count.toString())
     }
+    public static func previous(count: Int64): String {CPL(count.toString()) }
 
     /**@fn horizontalAbsolute
      * @brief 移动光标到指定列
@@ -109,8 +99,9 @@ public class Cursor {
      * @param col 指定的列号
      */
     public static func horizontalAbsolute(col: UInt16): String {
-        builder("G", col.toString())
+        csiBuilder("G", col.toString())
     }
+    public static func toCol(col: Int64): String { CHA(col.toString()) }
 
     /**@fn position
      * @brief 移动光标到指定的位置
@@ -120,8 +111,9 @@ public class Cursor {
      * @param col 列号
      */
     public static func position(row: UInt16, col: UInt16): String {
-        builder("H", row.toString(), col.toString())
+        csiBuilder("H", row.toString(), col.toString())
     }
+    public static func to(row: Int64, col: Int64): String { CUP(row.toString(), col.toString()) }
 
     /**@fn horizontalVerticalPosition
      * @brief 移动光标到指定的位置
@@ -131,6 +123,11 @@ public class Cursor {
      * @param col 列号 
      */
     public static func horizontalVerticalPosition(row: UInt16, col: UInt16): String {
-        builder("f", row.toString(), col.toString())
+        csiBuilder("f", row.toString(), col.toString())
     }
+    public static func goto(row: Int64, col: Int64): String { HVP(row.toString(), col.toString()) }
+
+    public static func toPrevTab(count: Int64): String { CBT(count.toString()) }
+
+    public static func toNextTab(count: Int64): String { CHT(count.toString()) }
 }
