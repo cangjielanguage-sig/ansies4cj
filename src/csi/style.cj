@@ -23,7 +23,7 @@ package ansies.csi
 
 import std.collection.Set
 
-import ansies.core.CSI
+import ansies.core.SGR
 import ansies.core.Modifier
 
 ///< 样式控制功能名称
@@ -45,11 +45,9 @@ public class Style {
     }
     public static func set(ms: Set<Modifier>): String {
         if (ms.isEmpty()) { return "" }
-        var seq: String = CSI
-        for (m in ms.iterator()) {
-            seq += m.toSetCode() + ";"
-        }
-        return seq[0 .. (seq.size - 1)] + "\u{6D}"
+        let x = ms.toArray()
+        let seq = Array<String>(x.size, {i => x[i].toSetCode()})
+        return SGR(seq)
     }
 
     /**@fn styles
@@ -65,10 +63,8 @@ public class Style {
 
     public static func unset(ms: Set<Modifier>): String {
         if (ms.isEmpty()) { return "" }
-        var seq = CSI
-        for (m in ms.iterator()) {
-            seq += m.toResetCode() + ";"
-        }
-        return seq[0 .. (seq.size - 1)] + "\u{6D}"
+        let x = ms.toArray()
+        let seq = Array<String>(x.size, {i => x[i].toResetCode()})
+        return SGR(seq)
     }
 }

@@ -59,12 +59,12 @@ public enum Modifier <: Hashable & Equatable<Modifier> & ToString {
             case DefaultColor           => "39"
             case FgColor(cName)         => cName.toForeground()
             case FgColor4(v)            => v.toString()
-            case FgColor8(v)            => String.join("38", "5", v.toString())
-            case FgColor24(r, g, b)     => String.join("38", "2", r.toString(), g.toString(), b.toString())
+            case FgColor8(v)            => String.join("38", "5", v.toString(), delimiter: ";")
+            case FgColor24(r, g, b)     => String.join("38", "2", r.toString(), g.toString(), b.toString(), delimiter: ";")
             case BgColor(cName)         => cName.toBackground()
             case BgColor4(v)            => v.toString()
-            case BgColor8(v)            => String.join("48", "5", v.toString())
-            case BgColor24(r, g, b)     => String.join("48", "2", r.toString(), g.toString(), b.toString())
+            case BgColor8(v)            => String.join("48", "5", v.toString(), delimiter: ";")
+            case BgColor24(r, g, b)     => String.join("48", "2", r.toString(), g.toString(), b.toString(), delimiter: ";")
             case _                      => ""
         }
     }
