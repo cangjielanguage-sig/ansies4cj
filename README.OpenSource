@@ -6,6 +6,6 @@
         "Version Number": " v2.0 ",
         "Owner": "vchuoshen6"
         "Upstream URL": "https://gitcode.com/vchuoshen6/cjpackage-ansies",
-        "Description": " 适用于仓颉控制台应用的ANSI转义序列库"
+        "Description": " 适用于终端输出文本美化的ANSI转义序列库"
     }
 ]

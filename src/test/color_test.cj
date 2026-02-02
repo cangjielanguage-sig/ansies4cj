@@ -1,49 +1,42 @@
 package ansies.test
 
 import std.env
-import std.unittest.*
+import std.unittest.TestClass
+import std.unittest.Configuration
+import std.unittest.TestSuite
+import std.unittest.KeyFromTopLevel
+import std.unittest.UnitTestCase
+import std.unittest.expectEqual
+import std.unittest.TestPackage
 import std.unittest.testmacro.Expect
 import std.unittest.testmacro.Test
-import std.collection.HashSet
 
-import ansies.csi.Color
-import ansies.csi.TColor
-import ansies.csi.Cursor
-import ansies.csi.TStyle
-import ansies.csi.Style
+import ansies.core.{SGR, AnsiStyle}
+import ansies.helpers.Colorize
+import ansies.helpers.Cursor
 import ansies.macros.color
 import ansies.macros.styles
-import ansies.utils.ColorText
-import ansies.core.ColorName
-import ansies.core.Modifier
 
 @Test
-public func corlorTest() {
-    var seq = Color.fbColor(TColor.RED, TColor.BLUE)
+public func corlorTest(): Unit {
+    var seq = Colorize.fbColor("Red", "Blue")
     @Expect(seq, "\u{1b}[31;44m")
-    seq = Color.fbColor(ColorName.Red, ColorName.Blue)
-    @Expect(seq, "\u{1b}[44;31m")
+    seq = Colorize.fbColor("Blue", "Red")
+    @Expect(seq, "\u{1b}[34;41m")
 }
 
 @Test
-public func cursorTest() {
+public func cursorTest(): Unit {
     @Expect(Cursor.position(12, 24), "\u{1b}[12;24H")
     @Expect(Cursor.to(12, 24), "\u{1b}[12;24H")
 }
 
 @Test
-public func color_macro_test() {
-    @color(TColor.RED, TColor.BLUE)
-    @color(TColor.YELLOW, TColor.GREEN)
+public func colorMacroTest(): Unit {
+    @color("RED", "BLUE")
+    @color("YELLOW", "GREEN")
     @color(230, 100)
     @color((23, 43,44), (33, 23, 88))
-    @styles(Modifier.Bold, Modifier.Italic)
-    print("this is a test.")
-
-    @color(ColorName.Red, ColorName.Blue)
-    @color(ColorName.Yellow, ColorName.Green)
-    @color(230, 100)
-    @color((23, 43,44), (33, 23, 88))
-    @styles(Modifier.Bold, Modifier.Italic)
+    @styles(AnsiStyle.BOLD, AnsiStyle.ITALIC)
     print("this is a test.")
 }

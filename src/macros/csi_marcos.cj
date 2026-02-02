@@ -2,8 +2,6 @@
 Copyright (c) 2024 vchuoshen6
 ansies4cj is licensed under Mulan PSL v2.
 You can use this software according to the terms and conditions of the Mulan PSL v2.
-You may obtain a copy of Mulan PSL v2 at:
-        http://license.coscl.org.cn/MulanPSL2
 THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details.
 */
@@ -11,8 +9,7 @@ See the Mulan PSL v2 for more details.
  * @package ansies.csi
  * @brief 颜色枚举类型定义
  * @details 
- * @author vchuoshen6(vchuoshen6@163.com)
- * @version 0.1.0
+ * @author vchuoshen6
  * @date 2024.11.24
  * @copyright Copyright (C) 2024 by vchuoshen6.
  * @since 0.55.3
@@ -20,43 +17,16 @@ See the Mulan PSL v2 for more details.
 
 macro package ansies.macros
 
-import std.ast.Tokens
-import std.ast.*
+import std.ast.{Token, Tokens, TokenKind, ToTokens}
 import std.convert.Parsable
 import std.collection.ArrayList
 
-import ansies.core.ColorName
-import ansies.core.Modifier
-import ansies.csi.Cursor
-import ansies.csi.Screen
-import ansies.csi.Color
-import ansies.core.CleanModel
+import ansies.helpers.Cursor
+import ansies.helpers.Screen
+import ansies.helpers.Colorize
+import ansies.core.AnsiCleanModel
 
-/**@fn tryParse
- * @brief 3Byte数据的元组类型解析
- *
- * @details 将字符串解析为由3个Byte数据构成的元组
- *
- * @param 字符串
- * @return 包含3个Byte数据的元组
- * @throws 参数类型或参数个数不匹配
- */
- /* 不再使用 
-func tryParse(v: String): ?(Byte, Byte, Byte) {
-    let v1 = v[1 .. (v.size - 1)].split(",", removeEmpty: true)
-    if (v1.size != 3) {
-        throw IllegalArgumentException("参数个数不匹配！")
-    }
-    if (let Some(r) <- Byte.tryParse(v1[0])) {
-        if (let Some(g) <- Byte.tryParse(v1[1])) {
-            if (let Some(b) <- Byte.tryParse(v1[2])) {
-                return (r, g, b)
-            }
-        }
-    }
-    throw IllegalArgumentException("参数类型不匹配！")
-}
-*/
+/*cjlint-ignore -start !G.ERR.01 description */
 
 /**@macro color
  * @brief 颜色设置宏
@@ -82,26 +52,26 @@ public macro color(input: Tokens): Tokens {
         if (colors[0].startsWith("Bright")) {
             let len = colors[0].size
             return quote(
-                env.getStdOut().write(Color.foreground($(colors[0][6 .. len]), isBright: true))
+                env.getStdOut().write(Colorize.foreground($(colors[0][6 .. len]), isBright: true))
             )
         }
         return quote(
-            env.getStdOut().write(Color.foreground($(input)))
+            env.getStdOut().write(Colorize.foreground($(input)))
         )
     } else if (colors.size == 3) {
         return quote(
-            env.getStdOut().write(Color.foreground($(input)))
+            env.getStdOut().write(Colorize.foreground($(input)))
         )
     } else if (colors.size == 2) {
         return quote(
-            env.getStdOut().write(Color.fbColor($(input)))
+            env.getStdOut().write(Colorize.fbColor($(input)))
         )
     } else if (colors.size == 6) {
         return quote(
-            env.getStdOut().write(Color.fbColor($(input)))
+            env.getStdOut().write(Colorize.fbColor($(input)))
         )
     } else {
-        throw(IllegalArgumentException())
+        throw IllegalArgumentException("宏参数格式无效！")
     }
 }
 
@@ -121,12 +91,12 @@ public macro foreground(input: Tokens): Tokens {
         if (input[0].value.startsWith("Bright")) {
             let arg = Token(TokenKind.IDENTIFIER, input[0].value[6 .. input[0].value.size])
             return quote(
-                env.getStdOut().write(Color.foreground($(arg), isBright: true))
+                env.getStdOut().write(Colorize.foreground($(arg), isBright: true))
             )
         }
-        return quote( env.getStdOut().write(Color.foreground($(input))) )
+        return quote( env.getStdOut().write(Colorize.foreground($(input))) )
     } else if (input.size == 5) {
-        return quote(env.getStdOut().write(Color.foreground($(input))))
+        return quote(env.getStdOut().write(Colorize.foreground($(input))))
     } else {
         throw IllegalArgumentException("参数数量或参数类型不匹配")
     }
@@ -146,11 +116,11 @@ public macro background(input: Tokens): Tokens {
     if (input.size == 1) {
         if (input[0].value.startsWith("Bright")) {
             let len = input[0].value.size
-            return quote(env.getStdOut().write(Color.background($(input[0].value[6 .. len]), isBright: true)))
+            return quote(env.getStdOut().write(Colorize.background($(input[0].value[6 .. len]), isBright: true)))
         }
-        return quote(env.getStdOut().write(Color.background($(input))))
+        return quote(env.getStdOut().write(Colorize.background($(input))))
     } else if (input.size == 5) {
-        return quote(env.getStdOut().write(Color.background($(input))))
+        return quote(env.getStdOut().write(Colorize.background($(input))))
     } else {
         throw IllegalArgumentException("参数数量或参数类型不匹配")
     }
@@ -166,7 +136,8 @@ public macro background(input: Tokens): Tokens {
  * @throws 参数个数或参数类型不匹配
  */
 public macro styles(input: Tokens): Tokens {
-    return quote(env.getStdOut().write(Style.set(HashSet<Modifier>($(input)))))}
+    return quote(env.getStdOut().write(SGR([$(input)].map({s => s.toEscapedCode(isSet: true).toString()}))))
+}
 
 /**@macro unstyles
  * @brief 样式重置宏
@@ -178,7 +149,7 @@ public macro styles(input: Tokens): Tokens {
  * @throws 参数个数或参数类型不匹配
  */
 public macro unstyles(input: Tokens): Tokens {
-    return quote(env.getStdOut().write(Style.unset(HashSet<Modifier>($(input)))))
+    return quote(env.getStdOut().write(SGR([$(input)].map({s => s.toEscapedCode(isSet: true).toString()}))))
 }
 
 /**@macro gotoxy
@@ -249,3 +220,4 @@ public macro clearScreen(input: Tokens): Tokens {
     }
     return quote(env.getStdOut().write(Screen.clear(CleanModel.ALL)))
 }
+// cjlint-ignore -end description

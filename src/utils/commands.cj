@@ -2,8 +2,6 @@
 Copyright (c) 2024 vchuoshen6
 ansies4cj is licensed under Mulan PSL v2.
 You can use this software according to the terms and conditions of the Mulan PSL v2.
-You may obtain a copy of Mulan PSL v2 at:
-         http://license.coscl.org.cn/MulanPSL2
 THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details.
 */
@@ -12,7 +10,7 @@ See the Mulan PSL v2 for more details.
  * @brief 控制序列命令集
  * @package ansies.csi
  * @details 
- * @author vchuoshen6(vchuoshen6@163.com)
+ * @author vchuoshen6
  * @version 0.1.0
  * @date 2024.11.24
  * @copyright Copyright (C) 2024 by vchuoshen6.
@@ -24,91 +22,86 @@ package ansies.utils
 import std.env
 import std.collection.Set
 
-import ansies.core.*
-import ansies.csi.TColor
-import ansies.csi.Color
-import ansies.csi.TStyle
-import ansies.csi.Style
-import ansies.csi.Cursor
-import ansies.csi.Screen
-import ansies.csi.TCleanModel
+import ansies.core.SGR
+import ansies.core.AnsiColor
+import ansies.core.AnsiStyle
+import ansies.core.AnsiCleanModel
+import ansies.helpers.Colorize
+import ansies.helpers.Cursor
+import ansies.helpers.Screen
 
-///< 重置文本输出颜色控制命令
-public func resetCorlor(): Unit {
-    env.getStdOut().write(Color.reset())
+///< 重置文本输出颜色和样式控制命令
+public func reset(): Unit {
+    env.getStdOut().write(Colorize.reset())
 }
 
 ///< 默认文本输出颜色控制命令
-public func setDefaultColor(): Unit {
-    env.getStdOut().write(Color.default())
+public func setDefaultForeground(): Unit {
+    env.getStdOut().write(Colorize.defaultForeground())
 }
 
 ///< 文本输出前景色和背景色控制命令（3/4-bit颜色）
-public func setColor(f: TColor, b: TColor): Unit {
-    env.getStdOut().write(Color.fbColor(f, b))
+public func setAnsiColor(f: AnsiColor, b: AnsiColor): Unit {
+    env.getStdOut().write(Colorize.fbColor(f, b))
 }
-public func setColor(f: ColorName, b: ColorName): Unit {
-    env.getStdOut().write(Color.fbColor(f, b))
+public func setAnsiColor(f: String, b: String): Unit {
+    env.getStdOut().write(Colorize.fbColor(f, b))
 }
 
 
 ///< 文本输出前景色和背景色控制命令（8-bit颜色）
-public func setColor(f: Byte, b: Byte): Unit {
-    env.getStdOut().write(Color.fbColor(f, b))
+public func setAnsiColor(f: Byte, b: Byte): Unit {
+    env.getStdOut().write(Colorize.fbColor(f, b))
 }
 
 ///< 文本输出前景色和背景色控制命令（24-bit颜色）
-public func setColor(f: (Byte, Byte, Byte), b: (Byte, Byte, Byte)): Unit {
-    env.getStdOut().write(Color.fbColor(f, b))
+public func setAnsiColor(f: (Byte, Byte, Byte), b: (Byte, Byte, Byte)): Unit {
+    env.getStdOut().write(Colorize.fbColor(f, b))
 }
 
 ///< 文本输出前景色控制命令（3/4-bit颜色）
-public func setForeground(c: TColor): Unit {
-    env.getStdOut().write(Color.foreground(c))
+public func setForeground(c: AnsiColor): Unit {
+    env.getStdOut().write(Colorize.foreground(c))
 }
 
 ///< 文本输出前景色控制命令（8-bit颜色）
 public func setForeground(c: Byte): Unit {
-    env.getStdOut().write(Color.foreground(c))
+    env.getStdOut().write(Colorize.foreground(c))
 }
 
 ///< 文本输出前景色控制命令（24-bit颜色）
 public func setForeground(R: Byte, G: Byte, B: Byte): Unit {
-    env.getStdOut().write(Color.foreground(R, G, B))
+    env.getStdOut().write(Colorize.foreground(R, G, B))
 }
 
 ///< 文本输出背景色控制命令（3/4-bit颜色）
-public func setBackground(c: TColor): Unit {
-    env.getStdOut().write(Color.background(c))
+public func setBackground(c: AnsiColor): Unit {
+    env.getStdOut().write(Colorize.background(c))
 }
-public func setBackground(c: ColorName): Unit {
-    env.getStdOut().write(Color.background(c))
+public func setBackground(c: String): Unit {
+    env.getStdOut().write(Colorize.background(c))
 }
 
 ///< 文本输出背景色控制命令（8-bit颜色）
 public func setBackground(c: Byte): Unit {
-    env.getStdOut().write(Color.background(c))
+    env.getStdOut().write(Colorize.background(c))
 }
 
 ///< 文本输出背景色控制命令（24-bit颜色）
 public func setBackground(R: Byte, G: Byte, B: Byte): Unit {
-    env.getStdOut().write(Color.background(R, G, B))
+    env.getStdOut().write(Colorize.background(R, G, B))
 }
 
 ///< 文本输出样式控制命令
-public func setStyles(ss: Array<TStyle>): Unit {
-    env.getStdOut().write(Style.styles(ss))
-}
-public func setStyles(ss: Set<Modifier>): Unit {
-    env.getStdOut().write(Style.set(ss))
+public func setStyles(ss: Array<AnsiStyle>): Unit {
+    let x: Array<String> = ss.map({s => s.toEscapedCode(isSet: true).toString()})
+    env.getStdOut().write(SGR(x))
 }
 
 ///< 文本输出样式重置命令
-public func unsetStyles(ss: Array<TStyle>): Unit {
-    env.getStdOut().write(Style.unstyles(ss))
-}
-public func unsetStyles(ss: Set<Modifier>): Unit {
-    env.getStdOut().write(Style.unset(ss))
+public func unsetStyles(ss: Array<AnsiStyle>): Unit {
+    let x: Array<String> = ss.map({s => s.toEscapedCode(isSet: false).toString()})
+    env.getStdOut().write(SGR(x))
 }
 
 ///< 光标重置控制命令
@@ -174,33 +167,33 @@ public func gotoPosition(row: UInt16, col: UInt16): Unit {
 ///< 清屏命令
 public func clear(delSaved!: Bool = false): Unit {
     if (delSaved) {
-        env.getStdOut().write(Screen.clear(CleanModel.ALL))
+        env.getStdOut().write(Screen.clear(AnsiCleanModel.ALL))
     } else {
-        env.getStdOut().write(Screen.clear(CleanModel.ENTIRE))
+        env.getStdOut().write(Screen.clear(AnsiCleanModel.ENTIRE))
     }
 }
 
 ///< 光标后面文本擦除命令
 public func clearAfter(): Unit {
-    env.getStdOut().write(Screen.clear(CleanModel.TOEND))
+    env.getStdOut().write(Screen.clear(AnsiCleanModel.TOEND))
 }
 
 ///< 光标前面文本擦除命令
 public func clearBefore(): Unit {
-    env.getStdOut().write(Screen.clear(CleanModel.TOBEGIN))
+    env.getStdOut().write(Screen.clear(AnsiCleanModel.TOBEGIN))
 }
 
 ///< 文本行擦除命令
 public func clearLine(): Unit {
-    env.getStdOut().write(Screen.clearLine(CleanModel.ENTIRE))
+    env.getStdOut().write(Screen.clearLine(AnsiCleanModel.ENTIRE))
 }
 
 ///< 光标左侧文本擦除命令
 public func clearLeft(): Unit {
-    env.getStdOut().write(Screen.clearLine(CleanModel.TOBEGIN))
+    env.getStdOut().write(Screen.clearLine(AnsiCleanModel.TOBEGIN))
 }
 
 ///< 光标右侧文本擦除命令
 public func clearRight(): Unit {
-    env.getStdOut().write(Screen.clearLine(CleanModel.TOEND))
+    env.getStdOut().write(Screen.clearLine(AnsiCleanModel.TOEND))
 }

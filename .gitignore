@@ -1,3 +1,4 @@
+.arts/
 .DS_Store
 .vscode/
 .cache/
@@ -7,3 +8,4 @@
 **/.cjpm-history
 *_internal
 *.macrocall
+.arts/settings.json

@@ -2,8 +2,6 @@
 Copyright (c) 2024 vchuoshen6
 ansies4cj is licensed under Mulan PSL v2.
 You can use this software according to the terms and conditions of the Mulan PSL v2.
-You may obtain a copy of Mulan PSL v2 at:
-         http://license.coscl.org.cn/MulanPSL2
 THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details.
 */
@@ -12,15 +10,15 @@ See the Mulan PSL v2 for more details.
  * @brief 文本光标控制序列
  * @package ansies.csi
  * @details 
- * @author vchuoshen6(vchuoshen6@163.com)
+ * @author vchuoshen6
  * @version 0.1.0
  * @date 2024.11.24
  * @copyright Copyright (C) 2024 by vchuoshen6.
  * @since 0.55.3
  */
-package ansies.csi
+package ansies.helpers
 
-import ansies.core.*
+import ansies.core.{CSI, CUU, CUD, CUF, CUB, CNL, CPL, CHA, CUP, CBT, CHT, HVP}
 
 /**@class Cursor
  * @brief 文本光标控制序列构造器
