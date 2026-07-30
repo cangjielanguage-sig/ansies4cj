@@ -1,5 +1,0 @@
-[repository.cache]
-  path = "f:\\cangjie-repository"              # 本地存放路径
-[repository.home]
-  registry = "https://pkg.cangjie-lang.cn/cjpm"   # 中心仓 url
-  token = "f5GUKqskxf9c8yXKj_qcoeYQQlbmuk745yaNws6YS9JQVvzg77RMxPivWOSJw30Iba9d0tkk9lJsVeuVfE"   # 用户个人 token

@@ -1,11 +1,24 @@
+.git/
 .arts/
-.DS_Store
 .vscode/
+.idea/
 .cache/
-**/target
-**/module-lock.json
-**/cjpm.lock
-**/.cjpm-history
-*_internal
+
+# cangjie
+build/
+target/
+output/
+module-resolve.json
+module-lock.json
+cjpm.lock
+cangjie-repo.toml
+.cjpm-history
 *.macrocall
-.arts/settings.json
+*.gcda
+*.gcno
+
+
+# 其他
+log
+report
+tmp
