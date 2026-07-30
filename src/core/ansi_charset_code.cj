@@ -1,5 +1,10 @@
 package ansies.core
 
+/**@file ansi_charset_code.cj
+ * @brief 字符集代码枚举 — 定义终端可切换的字符集（ASCII/DEC 线绘制等）
+ * @package ansies.core
+ */
+
 ///< 常用字符集代码
 public enum AnsiCharsetCode <: ToString & Equatable<AnsiCharsetCode> {
     | ASCII         // 标准 ASCII（默认）

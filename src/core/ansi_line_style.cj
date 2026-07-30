@@ -1,5 +1,12 @@
 package ansies.core
 
+/**@file ansi_line_style.cj
+ * @brief 线条风格枚举 — 下划线风格描述（ECMA-48 标准完整性保留）
+ * @package ansies.core
+ */
+
+/// 线条/下划线风格枚举
+/// @note 当前版本未使用，仅为 ECMA-48 标准完整性保留
 public enum AnsiLineStyle <: ToString & Equatable<AnsiLineStyle> {
     | None
     | Single
@@ -22,7 +29,7 @@ public enum AnsiLineStyle <: ToString & Equatable<AnsiLineStyle> {
     public func toString(): String {
         match(this) {
             case None       => "None"
-            case Single     => "Signal"
+            case Single     => "Single"
             case Double     => "Double"
             case Curly      => "Curly"
             case Dotted     => "Dotted"
@@ -31,6 +38,6 @@ public enum AnsiLineStyle <: ToString & Equatable<AnsiLineStyle> {
     }
 
     public operator func ==(ot: AnsiLineStyle): Bool {
-        this.toString() == ot.toString()
+        this.toEscapedCode() == ot.toEscapedCode()
     }
 }

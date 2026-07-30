@@ -1,9 +1,14 @@
 package ansies.core
 
+/**@file ansi_color.cj
+ * @brief 颜色类型与 SGR 颜色序列生成
+ * @package ansies.core
+ */
+
 import std.convert.Parsable
 import std.collection.HashMap
 
-public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
+public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString & Codable<AnsiColor> {
     | Black             //
     | Red               //
     | Green             //
@@ -99,6 +104,63 @@ public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
         }
     }
 
+    // Codable<AnsiColor>
+    // 编码方案: 0-16=命名色, 0x100+index=8bit色, 0x2000000+rgb=24bit色
+    public func toInteger(): UInt64 {
+        match(this) {
+            case Black        => 0u64
+            case Red          => 1u64
+            case Green        => 2u64
+            case Yellow       => 3u64
+            case Blue         => 4u64
+            case Magenta      => 5u64
+            case Cyan         => 6u64
+            case White        => 7u64
+            case BrightBlack  => 8u64
+            case BrightRed    => 9u64
+            case BrightGreen  => 10u64
+            case BrightYellow => 11u64
+            case BrightBlue   => 12u64
+            case BrightMagenta=> 13u64
+            case BrightCyan   => 14u64
+            case BrightWhite  => 15u64
+            case Default      => 16u64
+            case Color8b(x)   => 0x100u64 | UInt64(x)
+            case Color24b(rgb)=> 0x2000000u64 | UInt64(rgb & 0x00FFFFFFu32)
+        }
+    }
+
+    public static func fromInteger(v: UInt64): AnsiColor {
+        if (v <= 16u64) {
+            match(v) {
+                case 0u64  => Black
+                case 1u64  => Red
+                case 2u64  => Green
+                case 3u64  => Yellow
+                case 4u64  => Blue
+                case 5u64  => Magenta
+                case 6u64  => Cyan
+                case 7u64  => White
+                case 8u64  => BrightBlack
+                case 9u64  => BrightRed
+                case 10u64 => BrightGreen
+                case 11u64 => BrightYellow
+                case 12u64 => BrightBlue
+                case 13u64 => BrightMagenta
+                case 14u64 => BrightCyan
+                case 15u64 => BrightWhite
+                case 16u64 => Default
+                case _     => throw IllegalArgumentException("无效的颜色编码：${v}")
+            }
+        } else if ((v & 0x100u64) != 0u64) {
+            Color8b(UInt8(v & 0xFFu64))
+        } else if ((v & 0x2000000u64) != 0u64) {
+            Color24b(UInt32(v & 0xFFFFFFu64))
+        } else {
+            throw IllegalArgumentException("无效的颜色编码：${v}")
+        }
+    }
+
     //生成转义序列代码，以备多种控制时混合
     public func toEscapedCode(background!: Bool = false): Array<Byte> {
         let code: Array<Byte> = match (this) {
@@ -138,12 +200,18 @@ public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
     }
 
     public static func createFrom(name: String, palette: HashMap<String, (R:Byte, G:Byte, B:Byte)>): AnsiColor {
+        if (!palette.contains(name)) {
+            throw IllegalArgumentException("调色板中不存在颜色名称: ${name}")
+        }
         let (r, g, b)= palette[name]
         let rgb = UInt32(r) << 16 | UInt32(g) << 8 | UInt32(b)
         AnsiColor.Color24b(rgb)
     }
 
     public static func createFrom(name: String, palette: HashMap<String, UInt32>): AnsiColor {
+        if (!palette.contains(name)) {
+            throw IllegalArgumentException("调色板中不存在颜色名称: ${name}")
+        }
         AnsiColor.Color24b(palette[name])
     }
 

@@ -1,5 +1,10 @@
 package ansies.core
 
+/**@file c0.cj
+ * @brief C0 控制字符常量定义（NUL … US / ESC）
+ * @package ansies.core
+ */
+
 ///＜ C0控制序列，7b环境
 public const NUL: Rune = '\u{00}'  ///< Null
 public const SOH: Rune = '\u{01}'  ///< Start of Heading

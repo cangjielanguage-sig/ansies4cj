@@ -1,5 +1,10 @@
 package ansies.core
 
+/**@file csi.cj
+ * @brief CSI 控制函数全集 — 94 个符合 ECMA-48 标准的 CSI 序列生成函数
+ * @package ansies.core
+ */
+
 public let CBT : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{5A}" }             ///<Z: Cursor Backward Tabulation 
 public let CHA : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{47}" }             ///<G: Cursor Character Absolute 
 public let CHT : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{49}" }             ///<I: Cursor Forward Tabulation
@@ -40,7 +45,6 @@ public let IL  : (args: Array<String>)-> String = { args => "${CSI}${String.join
 public let JFY : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{46}" }       ///< F: Justify 
 public let MC  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{69}" }             ///<i: Media Copy 
 public let MW  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{55}" }             ///<U: Message Waiting 
-public let NP  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{55}" }             ///<U: Next Page 
 public let PEC : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5A}" }       ///< Z: Presentation Expand Or Contract
 public let PFS : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4A}" }       ///< J: Page Format Selection
 public let PP  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{56}" }             ///<V: Preceding Page
@@ -53,7 +57,7 @@ public let REP : (args: Array<String>)-> String = { args => "${CSI}${String.join
 public let RM  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{6C}" }             ///<l: Reset Mode 
 public let SACS: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5C}" }       ///< \: Set Additional Character Separation
 public let SAPV: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5D}" }       ///< ]: Select Alternative Presentation Variants
-public let SCO : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{65}" }       ///< e: Select Character Orientation 
+///< e: Thin Space Specification (see TSS below)
 public let SCP : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{6B}" }       ///< k: Select Character Path 
 public let SCS : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{67}" }       ///< g: Set Character Spacing 
 public let SD  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{54}" }             ///<T: Scroll Down 
@@ -91,4 +95,8 @@ public let TSS : (args: Array<String>)-> String = { args => "${CSI}${String.join
 public let VPA : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{64}" }             ///<d: Line Position Absolute
 public let VPB : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{6B}" }             ///<k: Line Position Backward
 public let VPR : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{65}" }             ///<e: Line Position Forward
-public let VTS : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{4A}" }             ///<J: Line Tabulation Set
+public let DECSTBM: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{72}" }          ///<r: Set Top And Bottom Margins
+public let XTWINOPTS: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{74}" }        ///<t: Window Manipulation
+public let SAVCURS: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{73}" }          ///<s: Save Cursor Position
+public let RSTCURS: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{75}" }          ///<u: Restore Cursor Position
+public let DECSCUSR: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{71}" }   ///< q: Set Cursor Style

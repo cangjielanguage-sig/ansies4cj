@@ -54,7 +54,10 @@ public class Screen {
      * - ENTIRE:    擦除整光标所在行的所有文本
      */
     public static func clearLine(model: AnsiCleanModel): String { 
-        if (model == AnsiCleanModel.ALL) { return "" } else { EL(model.toString()) }
+        if (model == AnsiCleanModel.ALL) {
+            throw IllegalArgumentException("clearLine 不支持 ALL 模式，请使用 ENTIRE 擦除整行")
+        }
+        EL(model.toString())
     }
     public static func clearLine(): String { clearLine(AnsiCleanModel.ENTIRE) }
 
@@ -65,7 +68,7 @@ public class Screen {
      * 
      * @param count 上滚行数  
      */
-    public static func scrollUp(count: Int64): String { SU(count.toString()) }
+    public static func scrollUp(count: UInt16): String { SU(count.toString()) }
 
     /**@fn scrollup
      * @brief 下滚屏幕
@@ -74,9 +77,9 @@ public class Screen {
      * 
      * @param count 下滚行数  
      */
-    public static func scrollDown(count: Int64): String { SD(count.toString()) }
+    public static func scrollDown(count: UInt16): String { SD(count.toString()) }
 
-    public static func scrollLeft(count: Int64): String { SL(count.toString()) }
+    public static func scrollLeft(count: UInt16): String { SL(count.toString()) }
 
-    public static func scrollRight(count: Int64): String { SR(count.toString()) }
+    public static func scrollRight(count: UInt16): String { SR(count.toString()) }
 }

@@ -1,5 +1,10 @@
 package ansies.core
 
+/**@file ansi_font.cj
+ * @brief 字体选择控制序列生成（默认字体 / 替代字体 / 字符集选择）
+ * @package ansies.core
+ */
+
 public class AnsiFont {
     ///< 字符集选择
     public static func selectCharset(code: AnsiCharsetCode): String { "${ESC}(${code}" }

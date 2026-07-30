@@ -1,5 +1,10 @@
 package ansies.core
 
+/**@file c1.cj
+ * @brief C1 控制字符常量定义（CSI / OSC / DCS / ST 等）
+ * @package ansies.core
+ */
+
 ///< C1控制序列
 public let APC: String = "${ESC}_"    // Application Program Command
 public let BPH: String = "${ESC}B"    // Break Permitted Here 

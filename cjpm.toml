@@ -1,4 +1,5 @@
 [dependencies]
+bitarray = { git = "https://atomgit.com/vchuoshen6/libbitarray.git", version = "0.1.0" }
 
 [package]
   cjc-version = "1.0.0"
@@ -10,9 +11,9 @@
   override-compile-option = ""
   src-dir = ""
   target-dir = ""
-  version = "1.1.0"
+  version = "1.2.0"
   authors = ["vchuoshen6"]
-  tag = ["cangjie", "teminal"]
+  tag = ["cangjie", "terminal"]
   category = ["Utility"]
   license = ["MulanPSL2"]
   include = ["src", "doc"]

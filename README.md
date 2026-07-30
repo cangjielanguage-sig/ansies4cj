@@ -1,197 +1,261 @@
-<div align="center">
-<h1>终端输出文本颜色与格式控制的ANSI转义序列构造器</h1>
-</div>
+# ansies — ANSI 转义序列生成库（仓颉语言）
 
-<p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.1.0-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.55.3-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/state-孵化-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/domain-HOS/Cloud-brightgreen" style="display: inline-block;" />
-</p>
+基于 ECMA-48 / ISO 6429 标准，为仓颉控制台程序提供文本颜色、样式、光标控制、屏幕擦除等功能。支持 16 色/256 色/24 位真彩色、15 种文本样式、DEC/xterm/kitty 等终端扩展、终端响应解析。
 
-## <img alt="" src="./doc/assets/readme/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
+---
 
-以ANSI转义序列生成为基础，实现仓颉语言控制台应用程序中输出文本的颜色、样式、输出位置和屏幕区域擦除等功能，以提升UI质量和用户体验。
+## 特性
 
-### 1.1 项目特性
-+ 🚀 ANSI转义序列生成
-+ 💡 支持3/4/8/24bit颜色
-+ 💡 支持自定义调色板
-+ 💡 支持粗体、斜体、模糊、隐藏、闪烁、下划线、删除线、反转等样式的设置和重置
-+ 💡 支持光标移动
-+ 💡 支持屏幕区域擦除
-+ 💪 ANSI转义序列的函数式命令
-+ 💪 支持宏
-+ 💪 文本输出样式控制的快捷工具类（ColorText）
+- **颜色**：标准 16 色 + 256 色索引 + 24 位真彩色
+- **样式**：粗体、斜体、下划线、双下划线、上划线、删除线、隐藏、闪烁、边框、圈、上标、下标等 15 种
+- **光标**：移动、定位、显隐、制表
+- **屏幕**：擦除、滚动
+- **多段文本**：`StyledText` 支持链式设置不同颜色/样式的多段落
+- **样式聚合**：`TextStyle` 通过 64 位位域管理颜色与样式组合，支持 `toInteger()/fromInteger()` 串行化
+- **终端扩展**：DEC（备用屏、滚动区、光标形状）、xterm（括号粘贴、焦点、鼠标、窗口）、kitty（下划线风格）、Windows Terminal（进度条）、iTerm2（Shell 集成、内联图片）、foot
+- **响应解析**：纯函数解析器，解析终端回复（CPR、DA、窗口大小等）
+- **Codable 接口**：全部核心类型支持 `toInteger()/fromInteger()` 整数编码
+- **零硬编码**：所有转义序列通过 `core/csi.cj` 的 94 个 CSI lambda 函数生成
 
-### 1.2 项目计划
-1. [ ] ANSI转义序列生成，基于ANSI转义序列的文本输出控制
-2. [ ] 文本屏幕窗口（SDI）
-3. [ ] 文本屏幕窗口（MDI）
-4. [ ] 多线程支持
+---
 
-## <img alt="" src="./doc/assets/readme/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
+## 颜色
 
-### 2.1 项目结构
+### 标准 16 色
+
+```cangjie
+for (c in [AnsiColor.Red, AnsiColor.Green, AnsiColor.Blue, AnsiColor.White, ...]) {
+    env.getStdOut().write(AnsiColor.background(c) + "  " + AnsiColor.reset() + " ")
+}
+```
+
+### 256 色
+
+```cangjie
+for (cv in 0 .. 256) {
+    env.getStdOut().write(AnsiColor.background(AnsiColor.Color8b(UInt8(cv))) + " " + cv.toString() + " " + AnsiColor.reset())
+}
+```
+
+### 真彩色
+
+```cangjie
+env.getStdOut().write(AnsiColor.background(AnsiColor.Color24b(0x00868B)) + " 0x00868B " + AnsiColor.reset())
+env.getStdOut().write(AnsiColor.foreground(AnsiColor.Color24b(0xFF4500)) + " 0xFF4500 " + AnsiColor.reset())
+```
+
+### 前景/背景
+
+```cangjie
+AnsiColor.foreground(AnsiColor.Red)        // → \033[31m
+AnsiColor.background(AnsiColor.Red)        // → \033[41m
+AnsiColor.foreground(AnsiColor.Color24b(rgb)) // → \033[38;2;R;G;Bm
+AnsiColor.reset()                          // → \033[0m
+```
+
+---
+
+## 文本样式
+
+### 15 种样式
+
+```cangjie
+for (s in [AnsiStyle.BOLD, AnsiStyle.ITALIC, AnsiStyle.UNDERLINE,
+           AnsiStyle.OVERLINE, AnsiStyle.DOUBLE_UNDERLINE, ...]) {
+    env.getStdOut().write(AnsiStyle.set(s) + s.toString() + AnsiStyle.reset(s))
+}
+```
+
+### 组合样式
+
+```cangjie
+env.getStdOut().write(SGR(["1", "31", "44"]) + " 粗体+红字+蓝底 " + SGR(["0"]))
+```
+
+---
+
+## StyledText — 多段样式化文本
+
+每个段落独立设置颜色和样式：
+
+```cangjie
+let st = StyledText(" 红色粗体 ")
+    .color("white", "red").bold()
+    .then(" 蓝色斜体 ")
+    .color("white", "blue").italic()
+    .then(" 默认 ")
+env.getStdOut().write(st.toString())
+```
+
+支持样式快捷方法：
+
+```cangjie
+StyledText("粗体").bold()
+    .then("斜体").italic()
+    .then("下划线").underline()
+    .printAt(1, 1)      // 定位输出
+```
+
+---
+
+## TextStyle — 样式聚合与编码
+
+64 位位域同时管理颜色和样式，支持整数串行化：
+
+```cangjie
+let ts = TextStyle(fg: Some(AnsiColor.Red), bg: Some(AnsiColor.White),
+                   styles: [AnsiStyle.BOLD, AnsiStyle.ITALIC])
+println(ts.toEscapedString())          // → \033[31;47;1;3m
+
+let v = ts.toInteger()                 // → UInt64
+let ts2 = TextStyle.fromInteger(v)    // → 还原
+println(ts == ts2)                     // → true
+```
+
+---
+
+## 光标控制
+
+```cangjie
+Cursor.to(10, 5)        // 定位到第10行第5列
+Cursor.up(3)            // 上移3行
+Cursor.down(2)          // 下移2行
+Cursor.forward(5)       // 右移5列
+Cursor.back(3)          // 左移3列
+Cursor.show()           // 显示光标
+Cursor.hide()           // 隐藏光标
+```
+
+---
+
+## 屏幕控制
+
+```cangjie
+Screen.clearLine(AnsiCleanModel.TOEND)   // 擦除光标到行尾
+Screen.clear(AnsiCleanModel.ENTIRE)      // 擦除整屏
+Screen.scrollUp(3)                       // 上滚3行
+Screen.scrollDown(3)                     // 下滚3行
+```
+
+---
+
+## DEC 扩展
+
+```cangjie
+DEC.alternateScreen()                              // 切换到备用屏
+DEC.mainScreen()                                   // 返回主屏
+DEC.setScrollRegion(5, 20)                         // 设置滚动区
+DEC.setCursorStyle(DECCursorStyle.SteadyBlock)      // 设置光标形状
+DEC.showCursor()                                   // 显示光标
+DEC.hideCursor()                                   // 隐藏光标
+```
+
+---
+
+## 终端兼容性
+
+以下列出各功能在不同终端中的支持情况。
+
+### 核心 ECMA-48（通用功能）
+
+| 功能 | xterm | kitty | iTerm2 | Windows Terminal | foot | VSCode |
+|------|-------|-------|--------|-----------------|------|--------|
+| 16 色 / 256 色 / 真彩色 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 粗体 / 斜体 / 下划线 / 闪烁 / 反转 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 删除线 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 隐藏文字 (CONCEAL) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 光标移动/定位 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 屏幕擦除/滚动 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+### 扩展样式（终端支持差异较大）
+
+| 功能 | xterm | kitty | iTerm2 | Windows Terminal | foot | VSCode |
+|------|-------|-------|--------|-----------------|------|--------|
+| 双下划线 (SGR 21) | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| 上划线 (SGR 53) | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| 边框/圈 (SGR 51/52) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| 上标/下标 (SGR 73/74) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Kitry 下划线风格 (4:0–5) | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| 下划线颜色 (SGR 58) | ❌ | ✅ | ✅ | ❌ | ✅ | ❌ |
+
+### 终端特殊扩展
+
+| 功能 | 来源 | xterm | kitty | iTerm2 | WinTerm | foot |
+|------|------|-------|-------|--------|---------|------|
+| 备用屏幕 (DEC 1049) | DEC | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 光标形状 (DECSCUSR) | DEC | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 滚动区域 (DECSTBM) | DEC | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 括号粘贴 | xterm | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 同步输出 | xterm | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 鼠标追踪 | xterm | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 窗口操作 | xterm | ✅ | ❌ | ❌ | ❌ | ❌ |
+| 超链接 (OSC 8) | 通用 | ❌* | ✅ | ✅ | ✅ | ✅ |
+| 任务栏进度条 | WinTerm | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Shell 集成 (OSC 133) | iTerm2 | ❌ | ❌ | ✅ | ❌ | ❌ |
+| 内联图片 | iTerm2 | ❌ | ✅ | ✅ | ❌ | ❌ |
+
+> *xterm 需编译启用 `--enable-osc8` 选项
+
+### 判断依据
+
+本库的 `standards/` 目录按终端来源分类：
+
+```
+standards/
+├── dec.cj        — DEC VTxxx (xterm/kitty/iTerm2/WinTerm/foot 均兼容)
+├── xterm.cj      — xterm 特定扩展 (括号粘贴/鼠标/窗口)
+├── kitty.cj      — kitty 扩展 (下划线风格/上划线)
+├── iterm2.cj     — iTerm2 扩展 (shell 集成/内联图片)
+├── winterm.cj    — Windows Terminal 扩展 (进度条)
+├── foot.cj       — foot 扩展 (光标推入/OSC 7)
+└── hyperlink.cj  — OSC 8 超链接 (kitty/iTerm2/WinTerm/foot 支持)
+```
+
+使用 `core/` 和 `helpers/` 层的功能（颜色、样式、光标、屏幕）在所有主流终端中兼容。使用 `standards/` 层的功能建议根据目标终端选择性调用。
+
+---
+
+## 运行完整演示
 
 ```shell
-.
-├── README.md
-├── LICENSE
-├── CHANGELOG.md
-├── cjpm.toml
-├── doc
-    ├── assets
-      └── ...               文档中使用的图片等资源       
-    ├── design.md           设计方案
-    └── feature_api.md      接口说明
-├── src
-    ├── core
-        ├── c0.cj           C0符号定义
-        ├── c1.cj           C1符号定义
-        ├── csi.cj          CSI序列生成函数
-        ├── osc.cj          OSC序列生成函数
-        ├── ansicolor.cj    AnsiColor类型定义，背景色和前景色控制序列生成
-        ├── ansistyle.cj    AnsiStyle，输出字符样式定义，设置和取消设置控制序列生成
-        └── ...             字体选择等控制序列生成器
-    ├── macros
-        └── csi_marcos.cj   基于转义序列的输出控制宏集合
-    ├── helpers
-        ├── csi_builder.cj  转义序列构造器(为旧版本保留)
-        ├── colorize.cj     着色器助手
-        ├── textstyle.cj    样式控制助手（颜色和样式的整体处理助手）
-        ├── cusor.cj        光标控制助手
-        └── screen.cj       屏幕擦除助手
-    ├── utils
-        ├── colortext.cj    样式化文本工具类
-        └── commands.cj     转义序列的函数化支持
-    └── test
-        └── color_test.cj   ANSI转义序列颜色控制序列测试
-└── ...
+cd examples/demo
+cjpm run
 ```
 
-## <img alt="" src="./doc/assets/readme/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
+`examples/demo/` 是一个独立的 cjpm 项目，涵盖全部上述功能。
 
-### 3.1 编译构建（Win/Linux/Mac）
-在工程根目录下运行：  
-`cjpm build`
+---
 
-### 3.2 单元测试
-在工程根目录下运行：  
-`cjpm test`
+## 模块架构
 
-### 3.4 功能示例
-1. 颜色和样式
-
-```cangjie
-    //标准色
-    let colors: Array<AnsiColor> = [
-        AnsiColor.Black,
-        AnsiColor.Red,
-        AnsiColor.Green,
-        AnsiColor.Yellow,
-        AnsiColor.Blue,
-        AnsiColor.Magenta,
-        AnsiColor.Cyan,
-        AnsiColor.White,
-        AnsiColor.BrightBlack,
-        AnsiColor.BrightRed,
-        AnsiColor.BrightGreen,
-        AnsiColor.BrightYellow,
-        AnsiColor.BrightBlue,
-        AnsiColor.BrightMagenta,
-        AnsiColor.BrightCyan,
-        AnsiColor.BrightWhite,
-        AnsiColor.Default
-    ]
-    println("标准色")
-    for (c in colors[0 .. 8]) {
-        env.getStdOut().write(Colorize.background(c) + "   " + c.toString() + "   " + Colorize.reset() + "  ")
-    }
-    println()
-    //高强度颜色
-    println("高强度色")
-    for (c in colors[8 .. 16]) {
-        env.getStdOut().write(Colorize.background(c) + " " + c.toString() + " " + Colorize.reset() + "  ")
-    }
-    println()
-    //256色颜色
-    println("256色")
-    for ( cv in 0 .. 255) {
-        if (cv % 20 == 0) {
-            println()
-        }
-        env.getStdOut().write(Colorize.background(AnsiColor.Color8b(UInt8(cv))) + " " + cv.format("03") + " " + Colorize.reset())
-    }
-    println()
-
-    //真彩色
-    println("真彩色")
-    env.getStdOut().write(Colorize.background(0u8, 134u8, 139u8) + " 0x00868B " + Colorize.reset() + "  " + Colorize.reset())
-    env.getStdOut().write(Colorize.background(AnsiColor.Color24b(0x00868B)) + " 0x00868B " + Colorize.reset() + "  " + Colorize.reset())
-    println()
 ```
-<img alt="效果图" src="./doc/assets/readme/colors.png" style="display: inline-block;" width=80%/>
-
-2. 自定义调色板
-```cangjie
-    //颜色索引模式
-    let palette = HashMap<String, UInt32>([
-        ("BROWN", 0xA52A2A),
-        ("DARKGOLDENROD", 0x08860B),
-        ("BURLYWOOD", 0x0EB887) //,
-        //......
-    ])
-    env.getStdOut().write(Colorize.background(AnsiColor.createFrom("BROWN", palette)) + " BROWN " + Colorize.reset() + "  " + Colorize.reset())
-    env.getStdOut().write(Colorize.background(AnsiColor.createFrom("DARKGOLDENROD", palette)) + " DARKGOLDENROD " + Colorize.reset() + "  " + Colorize.reset())
-
-    println("\n\n")
-
-    let palette = HashMap<String, (r: Byte, g: Byte, b: Byte)>([
-        ("DARKCYAN", (0x00u8, 0x8bu8, 0x8bu8)),
-        ("DARKGRAY", (0x09u8, 0xA9u8, 0xA9u8)),
-        ("DARKGREEN", (0x00u8, 0x64u8, 0x00u8)) //,
-        // ......
-    ])
-    env.getStdOut().write(Colorize.background(AnsiColor.createFrom("DARKCYAN", palette)) + " DARKCYAN " + Colorize.reset() + "  " + Colorize.reset())
-    env.getStdOut().write(Colorize.background(AnsiColor.createFrom("DARKGREEN", palette)) + " DARKGREEN " + Colorize.reset() + "  " + Colorize.reset())
-
-    println()
-```
-3. 助手模式
-
-可使用的助手有屏幕助手、光标助手、颜色助手和文本样式助手，其中文本样式助手包括颜色和样式设置。
-``` cangjie
-    Screen.clear()      //清除屏幕
-    println(Colorize.foreground(AnsiColor.Red) + "hello world." + Colorize.reset()) //前景色着色
-    println(Colorize.fbColor(AnsiColor.Red， ANSIColor.Color8b(189u8)) + "hello world." + Colorize.reset()) /着色前景和背景
-    Cursor.to(3, 21) //将光标定位于第3行，第21列
-    Cursor.toCol(42) //将光标移动到其所在行的第42列
-```
-4. 函数命令模式
-```
-    import ansies.utils.*
-
-    setForeground(AnsiColor.Blue)   // 设置前景色
-    gotoXY(4, 8)                    // 移动光标
-    env.getStdOut().write("this is a test.")
-    reset()                         // 重置色彩和样式
-```
-5. 着色文本类ColorText模式
-```
-    ColorText("这是一个测试。")
-        .color("red", "white")      //设置前景色和背景色
-        .styles(AnsiStyle.ITALIC)   //设置样式
-        .printAt(11, 23)            //打印到控制台的确定位置
+src/
+├── core/           ECMA-48 标准：类型/枚举/接口/CSI 94 函数/OSC 10 函数
+├── helpers/        无状态薄封装：Cursor, Screen
+├── utils/          有状态工具类：TextStyle, StyledText
+├── standards/      终端特殊扩展：DEC, XTerm, KittySGR, WinTerm, Iterm2, Foot, hyperlink
+└── terminal/       响应解析：ecma48, dec, xterm, iterm2
 ```
 
+---
 
-**[使用文档](doc/design.md)**
+## 文档
 
-## <img alt="" src="./doc/assets/readme/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 4 参与贡献
+| 文档 | 位置 |
+|------|------|
+| 设计文档 | [`doc/design.md`](doc/design.md) |
+| API 参考 | [`doc/feature_api.md`](doc/feature_api.md) |
+| 测试报告 | [`doc/test_report.md`](doc/test_report.md) |
 
-本项目由 vchuoshen6 实现并维护。技术支持和意见反馈请提Issue。
+---
 
-本项目基于 木兰宽松许可证 2.0，欢迎给我们提交PR，欢迎参与任何形式的贡献。
+## 依赖
 
-本项目commiter：[@vchuoshen6](https://gitcode.com/vchuoshen6)
+- 仓颉标准库
+- `bitarray`（[libbitarray](https://atomgit.com/vchuoshen6/libbitarray)）— TextStyle 内部位域存储
+
+---
+
+## 许可证
+
+本项目基于 MulanPSL2 许可证。

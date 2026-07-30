@@ -1,0 +1,16 @@
+[dependencies]
+ansies = { path = "../.." }
+
+[package]
+  cjc-version = "1.0.0"
+  name = "cjDemo"
+  version = "1.0.0"
+  description = "ansies 包功能演示"
+  output-type = "executable"
+  src-dir = "src"
+  compile-option = ""
+
+[product]
+  type = "executable"
+  name = "cjDemo"
+  main = "src/main.cj"
