@@ -1,6 +1,3 @@
-[dependencies]
-bitarray = { git = "https://atomgit.com/vchuoshen6/libbitarray.git", version = "0.1.0" }
-
 [package]
   cjc-version = "1.0.0"
   compile-option = "-Woff unused"
@@ -18,3 +15,6 @@ bitarray = { git = "https://atomgit.com/vchuoshen6/libbitarray.git", version = "
   license = ["MulanPSL2"]
   include = ["src", "doc"]
   package-configuration = {}
+
+[dependencies]
+  bitarray = "0.1.0"

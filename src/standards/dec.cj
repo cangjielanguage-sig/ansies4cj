@@ -20,7 +20,7 @@ See the Mulan PSL v2 for more details.
 
 package ansies.standards
 
-import ansies.core.{SM, RM, DECSTBM, DECSCUSR, SGR, Codable}
+import ansies.core.{SM, RM, DECSTBM, DECSCUSR}
 
 /**@class DEC
  * @brief DEC 私用模式与控制序列封装
@@ -72,7 +72,7 @@ public class DEC {
 
     ///< DECSCUSR: 设置光标形状
     public static func setCursorStyle(style: DECCursorStyle): String {
-        DECSCUSR([style.toCode().toString()])
+        DECSCUSR([style.toEscapedCode().toString()])
     }
 
     ///< DECSCUSR: 重置光标形状为默认 (块状闪烁)
@@ -84,7 +84,7 @@ public class DEC {
 /**@enum DECCursorStyle
  * @brief DECSCUSR 光标形状枚举
  */
-public enum DECCursorStyle <: ToString & Codable<DECCursorStyle> {
+public enum DECCursorStyle <: ToString {
     | DefaultBlinkBlock       ///< 0: 默认 — 闪烁块状
     | BlinkBlock              ///< 1: 闪烁块状
     | SteadyBlock             ///< 2: 稳定块状
@@ -93,7 +93,7 @@ public enum DECCursorStyle <: ToString & Codable<DECCursorStyle> {
     | BlinkBar                ///< 5: 闪烁竖线
     | SteadyBar               ///< 6: 稳定竖线
 
-    public func toCode(): UInt8 {
+    public func toEscapedCode(): UInt8 {
         match(this) {
             case DefaultBlinkBlock  => 0
             case BlinkBlock         => 1
@@ -114,24 +114,6 @@ public enum DECCursorStyle <: ToString & Codable<DECCursorStyle> {
             case SteadyUnderline    => "SteadyUnderline"
             case BlinkBar           => "BlinkBar"
             case SteadyBar          => "SteadyBar"
-        }
-    }
-
-    // Codable<DECCursorStyle>
-    public func toInteger(): UInt64 {
-        UInt64(toCode())
-    }
-
-    public static func fromInteger(v: UInt64): DECCursorStyle {
-        match(v) {
-            case 0 => DefaultBlinkBlock
-            case 1 => BlinkBlock
-            case 2 => SteadyBlock
-            case 3 => BlinkUnderline
-            case 4 => SteadyUnderline
-            case 5 => BlinkBar
-            case 6 => SteadyBar
-            case _ => throw IllegalArgumentException("无效的光标形状编码：${v}")
         }
     }
 }

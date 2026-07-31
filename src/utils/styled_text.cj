@@ -98,70 +98,68 @@ public class StyledText <: ToString {
     // ================ 颜色设置（作用于当前段） ================
 
     public func color(f: AnsiColor, b: AnsiColor): StyledText {
-        currentStyle().setForeground(Some(f))
-        currentStyle().setBackground(Some(b))
+        currentStyle().foreground = f
+        currentStyle().background = b
         this
     }
 
     public func color(f: String, b: String): StyledText {
-        currentStyle().setForeground(Some(AnsiColor.parse(f)))
-        currentStyle().setBackground(Some(AnsiColor.parse(b)))
+        currentStyle().foreground = AnsiColor.parse(f)
+        currentStyle().background = AnsiColor.parse(b)
         this
     }
 
     public func color(f: Byte, b: Byte): StyledText {
-        currentStyle().setForeground(Some(AnsiColor.Color8b(f)))
-        currentStyle().setBackground(Some(AnsiColor.Color8b(b)))
+        currentStyle().foreground = AnsiColor.IndexedColor(f)
+        currentStyle().background = AnsiColor.IndexedColor(b)
         this
     }
 
     public func color(f: (Byte, Byte, Byte), b: (Byte, Byte, Byte)): StyledText {
-        let fg = AnsiColor.Color24b(UInt32(f[0]) << 16 | UInt32(f[1]) << 8 | UInt32(f[2]))
-        let bg = AnsiColor.Color24b(UInt32(b[0]) << 16 | UInt32(b[1]) << 8 | UInt32(b[2]))
-        currentStyle().setForeground(Some(fg))
-        currentStyle().setBackground(Some(bg))
+        let fg = AnsiColor.TrueColor(f[0], f[1], f[2])
+        let bg = AnsiColor.TrueColor(b[0], b[1], b[2])
+        currentStyle().foreground = fg
+        currentStyle().background = bg
         this
     }
 
     public func foreground(c: AnsiColor): StyledText {
-        currentStyle().setForeground(Some(c))
+        currentStyle().foreground = c
         this
     }
 
     public func foreground(c: String): StyledText {
-        currentStyle().setForeground(Some(AnsiColor.parse(c)))
+        currentStyle().foreground = AnsiColor.parse(c)
         this
     }
 
     public func foreground(c: Byte): StyledText {
-        currentStyle().setForeground(Some(AnsiColor.Color8b(c)))
+        currentStyle().foreground = AnsiColor.IndexedColor(c)
         this
     }
 
     public func foreground(r: Byte, g: Byte, b: Byte): StyledText {
-        let c = AnsiColor.Color24b(UInt32(r) << 16 | UInt32(g) << 8 | UInt32(b))
-        currentStyle().setForeground(Some(c))
+        currentStyle().foreground = AnsiColor.TrueColor(r, g, b)
         this
     }
 
     public func background(c: AnsiColor): StyledText {
-        currentStyle().setBackground(Some(c))
+        currentStyle().background = c
         this
     }
 
     public func background(c: String): StyledText {
-        currentStyle().setBackground(Some(AnsiColor.parse(c)))
+        currentStyle().background = AnsiColor.parse(c)
         this
     }
 
     public func background(c: Byte): StyledText {
-        currentStyle().setBackground(Some(AnsiColor.Color8b(c)))
+        currentStyle().background = AnsiColor.IndexedColor(c)
         this
     }
 
     public func background(r: Byte, g: Byte, b: Byte): StyledText {
-        let c = AnsiColor.Color24b(UInt32(r) << 16 | UInt32(g) << 8 | UInt32(b))
-        currentStyle().setBackground(Some(c))
+        currentStyle().background = AnsiColor.TrueColor(r, g, b)
         this
     }
 

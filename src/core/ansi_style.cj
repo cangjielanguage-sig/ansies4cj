@@ -27,7 +27,7 @@ import std.convert.Parsable
  *       - DOUBLE_UNDERLINE/OVERLINE: kitty/iTerm2/WezTerm/foot 支持
  *       - FRAMED/ENCIRCLED/SUPERSCRIPT/SUBSCRIPT: 有限支持
  */
-public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> & Codable<AnsiStyle> {
+public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
     | ITALIC              ///< 3:  斜体
     | BOLD                ///< 1:  粗体
     | DELETEDLINE         ///< 已废弃，使用 STRIKETHROUGH
@@ -98,31 +98,6 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> &
         }
     }
 
-    // Codable<AnsiStyle>
-    public func toInteger(): UInt64 {
-        UInt64(toEscapedCode())
-    }
-
-    public static func fromInteger(v: UInt64): AnsiStyle {
-        match(v) {
-            case 1  => BOLD
-            case 2  => DIM
-            case 3  => ITALIC
-            case 4  => UNDERLINE
-            case 5  => BLINK
-            case 7  => REVERSE
-            case 8  => CONCEAL
-            case 9  => STRIKETHROUGH
-            case 21 => DOUBLE_UNDERLINE
-            case 51 => FRAMED
-            case 52 => ENCIRCLED
-            case 53 => OVERLINE
-            case 73 => SUPERSCRIPT
-            case 74 => SUBSCRIPT
-            case _  => throw IllegalArgumentException("无效的样式编码：${v}")
-        }
-    }
-
     // 生成控制码
     public func toEscapedCode(isSet!: Bool = true): Byte {
         match(this) {
@@ -142,15 +117,5 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> &
             case SUPERSCRIPT      => if (isSet) { 73 } else { 75 }
             case SUBSCRIPT        => if (isSet) { 74 } else { 75 }
         }
-    }
-
-    // 生成样式设置命令
-    public static func set(style: AnsiStyle): String {
-        SGR(style.toEscapedCode().toString())
-    }
-
-    // 生成取消样式设置命令
-    public static func reset(style: AnsiStyle): String {
-        SGR(style.toEscapedCode(isSet: false).toString())
     }
 }

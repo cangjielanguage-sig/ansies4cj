@@ -18,7 +18,7 @@ import std.convert.Parsable
  * 
  * 实现接口：ToString、Parsable、Equatable
  */
-public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<AnsiCleanModel> & Codable<AnsiCleanModel> {
+public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<AnsiCleanModel> {
     TOEND   |   ///< 到尾部
     TOBEGIN |   ///< 到头部
     ENTIRE  |   ///< 完整
@@ -46,7 +46,7 @@ public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<An
         return this.toString() == other.toString()
     }
 
-// in class IllegalArgumentException
+    // in class IllegalArgumentException
     public static func parse(v: String): AnsiCleanModel {
         return match(v.trim().toAsciiUpper()) {
             case "TOEND" => TOEND
@@ -62,21 +62,6 @@ public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<An
             return parse(v)
         } catch(_) {
             return None
-        }
-    }
-
-    // Codable<AnsiCleanModel>
-    public func toInteger(): UInt64 {
-        UInt64(toEscapedCode())
-    }
-
-    public static func fromInteger(v: UInt64): AnsiCleanModel {
-        match(v) {
-            case 0 => TOEND
-            case 1 => TOBEGIN
-            case 2 => ENTIRE
-            case 3 => ALL
-            case _ => throw IllegalArgumentException("无效的清除模式编码：${v}")
         }
     }
 }

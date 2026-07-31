@@ -21,7 +21,7 @@ See the Mulan PSL v2 for more details.
 
 package ansies.standards
 
-import ansies.core.{OSC, ST, SM, RM, Codable}
+import ansies.core.{OSC, ST, SM, RM}
 
 /**@class WinTerm
  * @brief Windows Terminal / ConEmu 扩展控制序列
@@ -33,7 +33,7 @@ public class WinTerm {
     ///< @param state   进度状态: Hide=0, Default=1, Error=2, Warning=3, Paused=4
     ///< @param percent 进度百分比 (0-100)，仅 state=1 时有效
     public static func setProgress(state: ProgressState, percent: UInt8): String {
-        "${OSC}9;4;${state.toCode().toString()};${percent.toString()}${ST}"
+        "${OSC}9;4;${state.toEscapedCode().toString()};${percent.toString()}${ST}"
     }
 
     ///< 隐藏任务栏进度 (OSC 9 ; 4 ; 0)
@@ -73,14 +73,14 @@ public class WinTerm {
 /**@enum ProgressState
  * @brief 任务栏进度状态枚举
  */
-public enum ProgressState <: ToString & Codable<ProgressState> {
+public enum ProgressState <: ToString {
     | Hide         ///< 0: 隐藏进度条
     | Default      ///< 1: 默认进度
     | Error        ///< 2: 错误（红色）
     | Warning      ///< 3: 警告（黄色）
     | Paused       ///< 4: 暂停（黄色/动画）
 
-    public func toCode(): UInt8 {
+    public func toEscapedCode(): UInt8 {
         match(this) {
             case Hide    => 0
             case Default => 1
@@ -97,22 +97,6 @@ public enum ProgressState <: ToString & Codable<ProgressState> {
             case Error   => "Error"
             case Warning => "Warning"
             case Paused  => "Paused"
-        }
-    }
-
-    // Codable<ProgressState>
-    public func toInteger(): UInt64 {
-        UInt64(toCode())
-    }
-
-    public static func fromInteger(v: UInt64): ProgressState {
-        match(v) {
-            case 0 => Hide
-            case 1 => Default
-            case 2 => Error
-            case 3 => Warning
-            case 4 => Paused
-            case _ => throw IllegalArgumentException("无效的进度状态编码：${v}")
         }
     }
 }

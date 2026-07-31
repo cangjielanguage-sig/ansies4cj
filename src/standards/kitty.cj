@@ -22,7 +22,6 @@ See the Mulan PSL v2 for more details.
 package ansies.standards
 
 import ansies.core.SGR
-import ansies.core.Codable
 
 /**@class KittySGR
  * @brief kitty 扩展的 SGR 序列封装
@@ -34,12 +33,12 @@ public class KittySGR {
 
     ///< 设置下划线风格 (CSI 4 : style m)
     public static func underlineStyle(style: UnderlineStyle): String {
-        SGR(["4:${style.toCode()}"])
+        SGR(["4:${style.toEscapedCode()}"])
     }
 
     ///< 设置带颜色的下划线 (CSI 4 : style ; 58 : 2 : R : G : B m)
     public static func underlineStyleWithColor(style: UnderlineStyle, R: Byte, G: Byte, B: Byte): String {
-        SGR(["4:${style.toCode()}", "58:2:${R.toString()}:${G.toString()}:${B.toString()}"])
+        SGR(["4:${style.toEscapedCode()}", "58:2:${R.toString()}:${G.toString()}:${B.toString()}"])
     }
 
     ///< 重置下划线为无
@@ -71,7 +70,7 @@ public class KittySGR {
 /**@enum UnderlineStyle
  * @brief kitty 下划线风格枚举 (SGR 4 : Ps)
  */
-public enum UnderlineStyle <: ToString & Codable<UnderlineStyle> {
+public enum UnderlineStyle <: ToString {
     | None
     | Straight
     | Double
@@ -79,14 +78,14 @@ public enum UnderlineStyle <: ToString & Codable<UnderlineStyle> {
     | Dotted
     | Dashed
 
-    public func toCode(): String {
+    public func toEscapedCode(): Byte {
         match(this) {
-            case None     => "0"
-            case Straight => "1"
-            case Double   => "2"
-            case Curly    => "3"
-            case Dotted   => "4"
-            case Dashed   => "5"
+            case None     => 0
+            case Straight => 1
+            case Double   => 2
+            case Curly    => 3
+            case Dotted   => 4
+            case Dashed   => 5
         }
     }
 
@@ -98,30 +97,6 @@ public enum UnderlineStyle <: ToString & Codable<UnderlineStyle> {
             case Curly    => "Curly"
             case Dotted   => "Dotted"
             case Dashed   => "Dashed"
-        }
-    }
-
-    // Codable<UnderlineStyle>
-    public func toInteger(): UInt64 {
-        match(this) {
-            case None     => 0u64
-            case Straight => 1u64
-            case Double   => 2u64
-            case Curly    => 3u64
-            case Dotted   => 4u64
-            case Dashed   => 5u64
-        }
-    }
-
-    public static func fromInteger(v: UInt64): UnderlineStyle {
-        match(v) {
-            case 0 => None
-            case 1 => Straight
-            case 2 => Double
-            case 3 => Curly
-            case 4 => Dotted
-            case 5 => Dashed
-            case _ => throw IllegalArgumentException("无效的下划线风格编码：${v}")
         }
     }
 }
