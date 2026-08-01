@@ -1,5 +1,12 @@
 # ansies — ANSI 转义序列生成库（仓颉语言）
 
+![版本](https://img.shields.io/badge/版本-1.3.105-blue)
+![语言](https://img.shields.io/badge/语言-仓颉-orange)
+![平台](https://img.shields.io/badge/平台-Linux%20%7C%20Windows-lightgrey)
+![构建](https://img.shields.io/badge/构建-cjpm%20build-success)
+![测试](https://img.shields.io/badge/测试-97%2F97%20通过-brightgreen)
+![许可证](https://img.shields.io/badge/许可证-MulanPSL2-green)
+
 基于 ECMA-48 / ISO 6429 标准，为仓颉控制台程序提供文本颜色、样式、光标控制、屏幕擦除等功能。支持 16 色/256 色/24 位真彩色、15 种文本样式、DEC/xterm/kitty 等终端扩展、终端响应解析。
 
 ---
@@ -14,7 +21,6 @@
 - **样式聚合**：`TextStyle` 通过 64 位位域管理颜色与样式组合，支持 `toInteger()/fromInteger()` 串行化
 - **终端扩展**：DEC（备用屏、滚动区、光标形状）、xterm（括号粘贴、焦点、鼠标、窗口）、kitty（下划线风格）、Windows Terminal（进度条）、iTerm2（Shell 集成、内联图片）、foot
 - **响应解析**：纯函数解析器，解析终端回复（CPR、DA、窗口大小等）
-- **Codable 接口**：全部核心类型支持 `toInteger()/fromInteger()` 整数编码
 - **零硬编码**：所有转义序列通过 `core/csi.cj` 的 94 个 CSI lambda 函数生成
 
 ---
@@ -258,3 +264,54 @@ src/
 ## 许可证
 
 本项目基于 MulanPSL2 许可证。
+
+---
+
+## 开发者
+
+- **vchuoshen6** — 项目创建者与主要维护者
+  - GitHub/AtomGit：[vchuoshen6](https://atomgit.com/vchuoshen6)
+  - 其他贡献者：欢迎加入！
+
+---
+
+## Issues
+
+使用中遇到问题或有功能建议，欢迎提交 Issue：
+
+- [提交 Issue](https://atomgit.com/vchuoshen6/ansies4cj/issues/new)
+
+提交时请尽量包含：
+- 环境信息（操作系统、终端类型、仓颉版本）
+- 复现步骤与最小示例代码
+- 预期行为与实际行为
+
+---
+
+## 贡献方式
+
+欢迎通过以下方式参与贡献：
+
+1. **报告问题**：在 Issues 中描述你遇到的问题或建议
+2. **提交代码**：
+   - Fork 本仓库
+   - 创建特性分支（`git checkout -b feature/xxx`）
+   - 提交改动（遵循 Conventional Commits 规范）
+   - 推送分支并提交 Pull Request
+3. **完善文档**：修正文档错误、补充示例、改进注释
+4. **补充测试**：为 `src/test/` 增加测试用例，保证 `cjpm test` 全部通过
+
+### 开发流程
+
+```shell
+cjpm build     # 编译
+cjpm test      # 运行测试（97 用例需全部通过）
+cjpm test --coverage && cjcov -r . -o doc/cjcov --html-details -s src   # 覆盖率
+cd examples/demo && cjpm run   # 运行演示
+```
+
+### 代码规范
+
+- 遵循仓颉语言规范与项目文档（`doc/design.md`）中的分层约定
+- 文件名使用下划线风格，内容与 `@file` 注释一致
+- 除核心层外不硬编码转义序列，一律引用 `core/` 定义
