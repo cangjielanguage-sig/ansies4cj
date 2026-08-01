@@ -3,7 +3,8 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.core.{AnsiStyle, AnsiCleanModel, SGR}
+import ansies.core.{AnsiStyle, AnsiCleanModel}
+import ansies.dec.Style
 
 // ====================== AnsiStyle ======================
 
@@ -58,10 +59,10 @@ public func styleToEscapedCodeReset(): Unit {
 
 @Test
 public func styleSetReset(): Unit {
-    @Expect(AnsiStyle.set(AnsiStyle.BOLD), "\u{1b}[1m")
-    @Expect(AnsiStyle.reset(AnsiStyle.BOLD), "\u{1b}[21m")
-    @Expect(AnsiStyle.set(AnsiStyle.OVERLINE), "\u{1b}[53m")
-    @Expect(AnsiStyle.reset(AnsiStyle.OVERLINE), "\u{1b}[55m")
+    @Expect(Style.set(AnsiStyle.BOLD), "\u{1b}[1m")
+    @Expect(Style.reset(AnsiStyle.BOLD), "\u{1b}[21m")
+    @Expect(Style.set(AnsiStyle.OVERLINE), "\u{1b}[53m")
+    @Expect(Style.reset(AnsiStyle.OVERLINE), "\u{1b}[55m")
 }
 
 @Test
@@ -69,14 +70,6 @@ public func styleEquality(): Unit {
     @Expect(AnsiStyle.BOLD == AnsiStyle.BOLD, true)
     @Expect(AnsiStyle.BOLD == AnsiStyle.ITALIC, false)
     @Expect(AnsiStyle.DELETEDLINE == AnsiStyle.STRIKETHROUGH, true)
-}
-
-@Test
-public func styleCodable(): Unit {
-    @Expect(AnsiStyle.BOLD.toInteger(), 1u64)
-    @Expect(AnsiStyle.OVERLINE.toInteger(), 53u64)
-    @Expect(AnsiStyle.fromInteger(1u64) == AnsiStyle.BOLD, true)
-    @Expect(AnsiStyle.fromInteger(53u64) == AnsiStyle.OVERLINE, true)
 }
 
 // ====================== AnsiCleanModel ======================
@@ -101,12 +94,4 @@ public func cleanToEscapedCode(): Unit {
     @Expect(AnsiCleanModel.TOBEGIN.toEscapedCode(), 1u8)
     @Expect(AnsiCleanModel.ENTIRE.toEscapedCode(), 2u8)
     @Expect(AnsiCleanModel.ALL.toEscapedCode(), 3u8)
-}
-
-@Test
-public func cleanCodable(): Unit {
-    @Expect(AnsiCleanModel.TOEND.toInteger(), 0u64)
-    @Expect(AnsiCleanModel.ALL.toInteger(), 3u64)
-    @Expect(AnsiCleanModel.fromInteger(0u64) == AnsiCleanModel.TOEND, true)
-    @Expect(AnsiCleanModel.fromInteger(3u64) == AnsiCleanModel.ALL, true)
 }

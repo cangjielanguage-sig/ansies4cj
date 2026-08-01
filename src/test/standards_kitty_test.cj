@@ -34,8 +34,8 @@ public func kittyUnderlineColor(): Unit {
 
 @Test
 public func kittyUnderlineStyleEnum(): Unit {
-    @Expect(UnderlineStyle.None.toCode(), "0")
-    @Expect(UnderlineStyle.Dashed.toCode(), "5")
+    @Expect(UnderlineStyle.None.toEscapedCode(), 0u8)
+    @Expect(UnderlineStyle.Dashed.toEscapedCode(), 5u8)
 }
 
 // ====================== Windows Terminal ======================
@@ -52,12 +52,12 @@ public func winTermNotify(): Unit {
 
 @Test
 public func winTermProgressEnum(): Unit {
-    @Expect(ProgressState.Hide.toCode(), 0u8)
-    @Expect(ProgressState.Default.toCode(), 1u8)
+    @Expect(ProgressState.Hide.toEscapedCode(), 0u8)
+    @Expect(ProgressState.Default.toEscapedCode(), 1u8)
 }
 
 @Test
 public func hyperlink(): Unit {
     let result = decorateHttpAddress("https://example.com", dispText: "click")
-    @Expect(result, "\u{1b}]8;;https://example.com\u{07}click\u{1b}]8;;\u{07}")
+    @Expect(result, "\u{1b}]8;;https://example.com\u{1b}\\click\u{1b}]8;;\u{1b}\\")
 }

@@ -17,13 +17,13 @@ See the Mulan PSL v2 for more details.
  * @since 0.55.3
  */
  
-package ansies.helpers
+package ansies.dec
 
 import std.convert.Parsable
 import std.core.ToString
 import std.core.Equatable
 
-import ansies.core.{AnsiCleanModel, ED, EL, SU, SD, SL, SR}
+import ansies.core.{AnsiCleanModel, ED, EL, SU, SD, SL, SR, SM, RM, DECSTBM}
 
 /**@class Screen
  * @breif 屏幕擦除控制序列生成器
@@ -40,7 +40,7 @@ public class Screen {
      * - ENTIRE:    擦除整个屏幕的所有文本
      * - ALL:       擦除整个屏幕的所有文本，并清除回滚缓冲区中的所有内容
      */
-    public static func clear(model: AnsiCleanModel): String { ED(model.toString()) }
+    public static func clear(model: AnsiCleanModel): String { ED([model.toEscapedCode().toString()]) }
     public static func clear(): String { clear(AnsiCleanModel.ALL) }
 
     /**@fn clearLine
@@ -57,7 +57,7 @@ public class Screen {
         if (model == AnsiCleanModel.ALL) {
             throw IllegalArgumentException("clearLine 不支持 ALL 模式，请使用 ENTIRE 擦除整行")
         }
-        EL(model.toString())
+        EL([model.toEscapedCode().toString()])
     }
     public static func clearLine(): String { clearLine(AnsiCleanModel.ENTIRE) }
 
@@ -82,4 +82,35 @@ public class Screen {
     public static func scrollLeft(count: UInt16): String { SL(count.toString()) }
 
     public static func scrollRight(count: UInt16): String { SR(count.toString()) }
+
+    //=== DEC 屏幕模式 ===//
+
+    ///< DECSCNM: 反转屏幕模式
+    public static func reverseScreen(): String { SM(["?5"]) }
+    ///< DECSCNM: 正常屏幕模式
+    public static func normalScreen(): String { RM(["?5"]) }
+    ///< DECOM: 设置原点模式（光标行列相对于滚动区域）
+    public static func originMode(): String { SM(["?6"]) }
+    ///< DECOM: 重置原点模式
+    public static func resetOriginMode(): String { RM(["?6"]) }
+    ///< DECCOLM: 设置 132 列模式
+    public static func setColumns132(): String { SM(["?3"]) }
+    ///< DECCOLM: 设置 80 列模式
+    public static func setColumns80(): String { RM(["?3"]) }
+
+    ///< 切换到备用屏幕缓冲区 (DEC 1049)
+    public static func alternateScreen(): String { SM(["?1049"]) }
+    ///< 切换回主屏幕缓冲区 (DEC 1049)
+    public static func mainScreen(): String { RM(["?1049"]) }
+
+    //=== DEC 滚动区域 (DECSTBM) ===//
+
+    ///< DECSTBM: 设置上/下滚动区域
+    public static func setScrollRegion(top: UInt16, bottom: UInt16): String {
+        DECSTBM([top.toString(), bottom.toString()])
+    }
+    ///< DECSTBM: 重置滚动区域为整个屏幕
+    public static func resetScrollRegion(): String {
+        DECSTBM([])
+    }
 }

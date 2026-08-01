@@ -61,8 +61,9 @@ public func stripOSC(raw: String): ?String {
 public func parseCSIParams(raw: String, sep!: String = ";", terms!: String = "R"): ?Array<String> {
     if (let Some(s) <- stripCSI(raw)) {
         var body = s
-        for (ch in terms) {
-            if (body.endsWith(ch.toString())) {
+        for (i in 0 .. terms.size) {
+            let t = String(Rune(terms[i]))
+            if (body.endsWith(t)) {
                 body = body[0 .. body.size - 1]
             }
         }

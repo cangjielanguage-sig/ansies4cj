@@ -2,14 +2,18 @@
 Copyright (c) 2024 vchuoshen6. Licensed under Mulan PSL v2.
 */
 
-/**@file dec.cj
+/**@file response.cj
  * @brief DEC 终端响应解析器 (纯函数，无副作用)
- * @package ansies.terminal
+ * @package ansies.dec
+ * @details 解析 DEC VTxxx 私用响应。
+ *          包括：Secondary DA（次生设备属性）、DEC private mode 查询等。
  */
-package ansies.terminal
+package ansies.dec
 
 import std.collection.ArrayList
 import std.convert.Parsable
+import ansies.core.{DCS, ST, BEL}
+import ansies.terminal.parseCSIParams
 
 /// Secondary DA (次生设备属性) 解析结果
 public class SecondaryDAInfo {
@@ -62,5 +66,47 @@ public func parseDECMode(raw: String): ?Array<UInt16> {
             }
             Some(result.toArray())
         } else { None }
+    } catch(_) { None }
+}
+
+/// DECRQSS 响应解析结果
+public class DECRQSSResult {
+    public var valid: Bool     ///< 是否有效（1=有效, 0=无效）
+    public var value: String   ///< 查询到的设置值（有效时）
+
+    public init(valid: Bool, value: String) {
+        this.valid = valid
+        this.value = value
+    }
+}
+
+//=== DECRQSS: Request Selection or Setting ==============
+// 查询: DCS $ q <功能> ST
+// 回复: DCS 1 $ r <设置值> ST  (有效)
+//        DCS 0 $ r ST           (无效)
+
+/// 解析 DECRQSS 响应 — DCS 状态 $ r 设置值 ST
+/// @param raw 终端原始回复字符串
+/// @return DECRQSSResult 或 None
+public func parseDECRQSS(raw: String): ?DECRQSSResult {
+    try {
+        // 剥离 DCS 前缀 (\033P)
+        if (raw.startsWith(DCS)) {
+            var body = raw[2 .. raw.size]
+            // 剥离 ST 终止符 (\033\\) 或 BEL (\a)
+            if (body.endsWith(ST)) {
+                body = body[0 .. body.size - 2]
+            } else if (body.endsWith(BEL.toString())) {
+                body = body[0 .. body.size - 1]
+            }
+            // 期望格式: 状态 $ r 设置值（无空格，如 "1$r5;20r"）
+            if (body.size < 3) { return None }
+            let status = Rune(body[0])
+            let valid = status == r'1'
+            let value = if (body.size > 3) { body[3 .. body.size] } else { "" }
+            Some(DECRQSSResult(valid, value))
+        } else {
+            None
+        }
     } catch(_) { None }
 }

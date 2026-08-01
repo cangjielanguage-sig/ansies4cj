@@ -50,7 +50,7 @@ public class ColorReport {
 public func parseCellSize(raw: String): ?CellSize {
     try {
         if (let Some(parts) <- parseOSCParams(raw)) {
-            if (parts.size < 3) { return None }
+            if (parts.size < 2) { return None }
             if (parts[0] != "1337") { return None }
             let kv = parts[1].split("=")
             if (kv.size < 2 || kv[0] != "CellSize") { return None }

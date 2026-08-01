@@ -32,6 +32,8 @@ import ansies.core.{SGR, AnsiColor, AnsiStyle}
  * bgFlag          15       1      Bool //是否包含背景色
  * foreground      16      24      UInt32 (24bit→RGB)
  * background      40      24      UInt32 (24bit→RGB)
+ * ─────────────────────────────────────────────
+ * deleteLine 没有被分配位，使用strikethrough
  */
 
 private func encodeColor(color: AnsiColor): UInt64 {
@@ -116,8 +118,8 @@ public class TextStyle <: Equatable<TextStyle> {
     }
 
     public mut prop deletedline: Bool {
-        get() { pba.getField(AnsiStyle.DELETEDLINE.toString()) == 1}
-        set(value) { pba.setField(AnsiStyle.DELETEDLINE.toString(), if (value) { 1 } else { 0 }) }
+        get() { pba.getField(AnsiStyle.STRIKETHROUGH.toString()) == 1}
+        set(value) { pba.setField(AnsiStyle.STRIKETHROUGH.toString(), if (value) { 1 } else { 0 }) }
     }
 
 
@@ -186,7 +188,7 @@ public class TextStyle <: Equatable<TextStyle> {
 
     public mut prop foreground: Option<AnsiColor> {
         get() { 
-            if (pba.getField("fgFlag") == 1) {
+            if (pba.getField("fgFlag") == 0) {
                 return None
             }
             decodeColor(pba.getField("foreground"))
@@ -204,7 +206,7 @@ public class TextStyle <: Equatable<TextStyle> {
 
     public mut prop background: Option<AnsiColor> {
         get() { 
-            if (pba.getField("bgFlag") == 1) {
+            if (pba.getField("bgFlag") == 0) {
                 return None
             }
             decodeColor(pba.getField("background"))
@@ -253,7 +255,7 @@ public class TextStyle <: Equatable<TextStyle> {
 
     public func clearStyles(): Unit {
         for (name in STYLE_NAMES) {
-            pba.setField(name, 1)
+            pba.setField(name, 0)
         }
     }
 

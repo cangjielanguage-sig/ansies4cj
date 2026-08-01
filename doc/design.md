@@ -1,6 +1,6 @@
 # ansies 包设计文档
 
-> 版本：1.2.0
+> 版本：1.3.105
 >
 > 基于 ANSI 转义序列（ECMA-48 / ISO 6429）为仓颉语言控制台应用程序提供输出文本的色彩、样式、光标控制、屏幕擦除等功能。
 
@@ -11,7 +11,6 @@
 - **完备性**：覆盖 ANSI 转义序列的核心功能子集（SGR 颜色/样式、CSI 光标/擦除、字体选择、字符集选择）
 - **多级易用性**：从底层序列生成到高层工具类，适配不同场景
 - **扩展色支持**：3/4-bit（标准 16 色）、8-bit（256 色）、24-bit（真彩色）
-- **Codable 接口**：全部核心类型支持与 `UInt64` 的互转
 - **终端标准扩展**：DEC、xterm、kitty、Windows Terminal、iTerm2、foot 等终端专用功能
 
 ---
@@ -20,65 +19,66 @@
 
 ```mermaid
 graph TD
-    subgraph core["core/ — ECMA-48 核心"]
-        c0["c0.cj — C0 控制字符"]
-        c1["c1.cj — C1 控制字符"]
-        csi["csi.cj — CSI 94 函数"]
-        osc["osc.cj — OSC 10 函数"]
-        ansi_color["ansi_color.cj — AnsiColor"]
-        ansi_style["ansi_style.cj — AnsiStyle"]
-        ansi_font["ansi_font.cj — AnsiFont"]
-        ansi_charset["ansi_charset_code.cj — AnsiCharsetCode"]
-        ansi_clean["ansi_clean_mode.cj — AnsiCleanModel"]
-        ansi_line["ansi_line_style.cj — AnsiLineStyle"]
-        codable["codable.cj — Codable<T> 接口"]
+    subgraph core["core: ECMA-48 与 DEC 术语符号"]
+        c0["c0.cj: C0 控制字符"]
+        c1["c1.cj: C1 控制字符"]
+        csi["csi.cj: CSI 94 函数"]
+        osc["osc.cj: OSC 10 函数"]
+        dcs["dcs.cj: DCS 通用函数"]
+        ansi_color["ansi_color.cj: AnsiColor"]
+        ansi_style["ansi_style.cj: AnsiStyle"]
+        ansi_font["ansi_font.cj: AnsiFont"]
+        ansi_charset["ansi_charset_code.cj: AnsiCharsetCode"]
+        ansi_clean["ansi_clean_mode.cj: AnsiCleanModel"]
+        ansi_line["ansi_line_style.cj: AnsiLineStyle"]
     end
 
-    subgraph helpers["helpers/ — 无状态薄封装"]
-        cursor["cursor.cj — Cursor"]
-        screen["screen.cj — Screen"]
+    subgraph dec["dec: 易用性封装（含 DEC 功能）"]
+        cursor["cursor.cj: Cursor（含 DEC 光标功能）"]
+        screen["screen.cj: Screen（含 DEC 屏幕功能）"]
+        color["color.cj: Color"]
+        astyle["style.cj: Style"]
+        dec_resp["response.cj: DEC 响应解析"]
     end
 
-    subgraph utils["utils/ — 有状态工具类"]
-        commands["commands.cj（已移除）"]
-        text_style["text_style.cj — TextStyle"]
-        styled_text["styled_text.cj — StyledText"]
+    subgraph utils["utils: 使用者工具"]
+        text_style["text_style.cj: TextStyle"]
+        styled_text["styled_text.cj: StyledText"]
     end
 
-    subgraph standards["standards/ — 终端扩展"]
-        dec["dec.cj — DEC VTxxx"]
-        xterm["xterm.cj — xterm"]
-        kitty["kitty.cj — KittySGR"]
-        iterm2["iterm2.cj — iTerm2"]
-        winterm["winterm.cj — WinTerm"]
-        foot["foot.cj — Foot"]
-        hyperlink["hyperlink.cj — decorateurHttpAddress"]
+    subgraph standards["standards: 其他终端支持"]
+        xterm["xterm.cj: xterm"]
+        kitty["kitty.cj: KittySGR"]
+        iterm2["iterm2.cj: iTerm2"]
+        winterm["winterm.cj: WinTerm"]
+        foot["foot.cj: Foot"]
+        hyperlink["hyperlink.cj: decorateHttpAddress"]
     end
 
-    subgraph terminal["terminal/ — 响应解析"]
-        response["response.cj — 基础解析"]
-        ecma48["ecma48.cj — ECMA-48"]
-        dec_resp["dec.cj — DEC"]
-        xterm_resp["xterm.cj — xterm"]
-        iterm2_resp["iterm2.cj — iTerm2"]
+    subgraph terminal["terminal: 其他终端响应解析"]
+        response["response.cj: 基础解析工具"]
+        ecma48["ecma48.cj: ECMA-48"]
+        xterm_resp["xterm.cj: xterm"]
+        iterm2_resp["iterm2.cj: iTerm2"]
     end
 
-    helpers --> core
+    dec --> core
     utils --> core
-    utils --> helpers
+    utils --> dec
     standards --> core
     terminal --> core
+    dec --> terminal
     styled_text --> text_style
 ```
 
 ### 层间依赖规则
 
 ```
-core/        ← 零依赖，纯 ECMA-48 标准实现
-helpers/     → 仅依赖 core/
-utils/       → 依赖 core/ + helpers/ + bitarray（三方库）
+core/        ← 零依赖，ECMA-48 + DEC 术语符号
+dec/         → 仅依赖 core/（DEC 响应解析引用 terminal/ 基础工具）
+utils/       → 依赖 core/ + dec/
 standards/   → 仅依赖 core/
-terminal/    → 仅依赖 core/
+terminal/    → 仅依赖 core/（基础解析工具）
 ```
 
 ---
@@ -121,24 +121,37 @@ public let NAME: (args: Array<String>)-> String
 | 函数 | 命令 | 功能 |
 |------|------|------|
 | `STITLE` | 0 | 设置窗口标题+图标标签 |
+| `SICON` | 1 | 设置图标标签 |
 | `SWINTITLE` | 2 | 设置窗口标题 |
+| `SXPROP` | 3 | 设置 X Server 属性 |
+| `SPALETTE` | 4 | 设置/重置调色板颜色 |
 | `SHYPER` | 8 | 超链接 |
 | `SFGCOLOR` | 10 | 设置默认前景色 |
 | `SBGCOLOR` | 11 | 设置默认背景色 |
+| `SCURCOL` | 12 | 设置光标颜色 |
 | `SCLIPBRD` | 52 | 复制到剪贴板 |
 
-### 3.4 枚举类型
+### 3.4 DCS 控制函数（dcs.cj）
+
+通用 DCS 序列构建：
+
+| 函数 | 说明 |
+|------|------|
+| `DCS_SEQ(prefix, payload)` | 通用 DCS 构建器：`ESC P + 前缀 + 载荷 + ST` |
+| `DCS_PREFIX(prefix)` | 无载荷版本：`ESC P + 前缀 + ST` |
+| `DECRQSS(command)` | 请求终端当前设置：`DCS $ q + 功能 + ST` |
+
+### 3.5 枚举类型
 
 #### AnsiColor — 颜色
 
 ```cangjie
-public enum AnsiColor <: Equatable & Parsable & ToString & Codable<AnsiColor> {
+public enum AnsiColor <: Equatable & Parsable & ToString {
     | Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
     | BrightBlack | BrightRed | BrightGreen | BrightYellow
     | BrightBlue | BrightMagenta | BrightCyan | BrightWhite
-    | Color8b(Byte)         // 256 色索引
-    | Color24b(UInt32)      // 真彩色 RGB
-    | Default               // 终端默认色
+    | IndexedColor(UInt8)         // 8位索引色（256色）
+    | TrueColor(UInt8, UInt8, UInt8)  // 24位真彩色 RGB
 }
 ```
 
@@ -150,15 +163,28 @@ public enum AnsiColor <: Equatable & Parsable & ToString & Codable<AnsiColor> {
 | `background(color): String` | 生成背景色 SGR 序列 |
 | `toEscapedCode(background!): Array<Byte>` | 返回 SGR 参数数组 |
 | `parse(value): AnsiColor` | 字符串→颜色解析 |
-| `createFrom(name, palette): AnsiColor` | 调色板查找 |
-| `toInteger(): UInt64` | Codable 编码 |
-| `fromInteger(v): AnsiColor` | Codable 解码 |
+| `getRGB(): (UInt8, UInt8, UInt8)` | 取 RGB 分量（命名色/索引色映射到调色板） |
+
+**颜色升降级**（颜色模式之间的转换）：
+
+| 方法 | 说明 | 示例 |
+|------|------|------|
+| `toTrueColor(): AnsiColor` | 升级为 24 位真彩色 | `Red.toTrueColor()` → `TrueColor(128,0,0)` |
+| `toIndexedColor(): AnsiColor` | 降级为 8 位索引色（W3C 亮度加权最近色） | `TrueColor(255,0,0).toIndexedColor()` → `IndexedColor(9)` |
+| `toBaseColor(): AnsiColor` | 降级为 16 基础色 | `TrueColor(255,0,0).toBaseColor()` → `BrightRed` |
+
+**自定义调色板**（基于调色板生成真彩色）：
+
+| 方法 | 说明 |
+|------|------|
+| `createFrom(name, palette: HashMap<String, (R:Byte,G:Byte,B:Byte)>)` | 从 RGB 元组调色板查找，生成 `TrueColor` |
+| `createFrom(name, palette: HashMap<String, UInt32>)` | 从 `0xRRGGBB` 调色板查找，生成 `TrueColor`（key 不存在时抛 `IllegalArgumentException`） |
 
 #### AnsiStyle — 文本样式
 
 ```cangjie
-public enum AnsiStyle <: ToString & Equatable & Parsable & Codable<AnsiStyle> {
-    | ITALIC | BOLD | DELETEDLINE | UNDERLINE | BLINK
+public enum AnsiStyle <: ToString & Equatable & Parsable {
+    | ITALIC | BOLD | DELETEDLINE(弃用) | UNDERLINE | BLINK
     | REVERSE | DIM | STRIKETHROUGH | CONCEAL
     | DOUBLE_UNDERLINE | FRAMED | ENCIRCLED | OVERLINE
     | SUPERSCRIPT | SUBSCRIPT
@@ -178,6 +204,8 @@ SGR 编码表：
 | CONCEAL | 8 | 28 |
 | STRIKETHROUGH | 9 | 29 |
 | DOUBLE_UNDERLINE | 21 | 24 |
+| FRAMED | 51 | 54 |
+| ENCIRCLED | 52 | 54 |
 | OVERLINE | 53 | 55 |
 | SUPERSCRIPT | 73 | 75 |
 | SUBSCRIPT | 74 | 75 |
@@ -191,57 +219,62 @@ SGR 编码表：
 | ENTIRE | 2 | 整行/整屏 |
 | ALL | 3 | 整屏+清除回滚缓冲 |
 
-### 3.5 Codable 接口
-
-```cangjie
-public interface Codable<T> {
-    func toInteger(): UInt64
-    static func fromInteger(v: UInt64): T
-}
-```
-
-已实现类型：
-
-| 类型 | 编码范围 |
-|------|---------|
-| `AnsiColor` | 0–16 命名色 / 0x100+ 8bit / 0x2000000+ 24bit |
-| `AnsiStyle` | SGR 设置码 1–74 |
-| `AnsiCleanModel` | 0–3 |
-| `TextStyle` | 64 位复合（样式位 + 颜色分区） |
-| `DECCursorStyle` | 0–6 |
-| `UnderlineStyle` | 0–5 |
-| `ProgressState` | 0–4 |
-
 ---
 
-## 4 助手层（helpers/）
+## 4 易用性封装层（dec/）
 
 无状态的静态方法封装。所有方法仅生成转义序列字符串，不写入 stdout，不含内部状态。
+DEC 的术语符号定义在 core/，语义化封装与光标/屏幕助手合并在本层。
 
 ### Cursor
 
 ```cangjie
 public class Cursor {
+    static reset(): String               // CUP("") → 归位
+
     // 光标移动
     static up(offset: UInt16): String       // CUU
     static down(offset: UInt16): String     // CUD
     static forward(offset: UInt16): String  // CUF
     static back(offset: UInt16): String     // CUB
     static to(row: UInt16, col: UInt16): String  // CUP
+    static position(row: UInt16, col: UInt16): String  // CUP
     static goto(row: UInt16, col: UInt16): String // HVP
+    static horizontalVerticalPosition(row: UInt16, col: UInt16): String // HVP
     static toCol(col: UInt16): String       // CHA
+    static horizontalAbsolute(col: UInt16): String  // CHA
 
     // 行首移动
     static next(count: UInt16): String      // CNL
+    static nextLines(count: UInt16): String // CNL
     static previous(count: UInt16): String  // CPL
+    static previousLines(count: UInt16): String // CPL
 
     // 制表
     static toPrevTab(count: UInt16): String // CBT
     static toNextTab(count: UInt16): String // CHT
 
-    // DEC 私有
+    // DEC 光标显隐 (DECTCEM)
     static show(): String  // SM("?25")
     static hide(): String  // RM("?25")
+    static showCursor(): String  // DECTCEM
+    static hideCursor(): String  // DECTCEM
+
+    // DEC 光标键 (DECCKM)
+    static appCursorKeys(): String  // DECCKM
+    static normalCursorKeys(): String  // DECCKM
+
+    // DEC 键盘模式
+    static keypadApplication(): String  // DECKPAM
+    static keypadNumeric(): String  // DECKPNM
+
+    // DEC 光标位置保存/恢复
+    static savePosition(): String  // DECSC
+    static restorePosition(): String  // DECRC
+
+    // DEC 光标形状 (DECSCUSR)
+    static setCursorStyle(style: DECCursorStyle): String  // DECSCUSR
+    static resetCursorStyle(): String  // DECSCUSR
 }
 ```
 
@@ -249,13 +282,64 @@ public class Cursor {
 
 ```cangjie
 public class Screen {
-    static clear(model: AnsiCleanMode): String  // ED
-    static clearLine(model: AnsiCleanMode): String  // EL（ALL 校验）
+    static clear(model: AnsiCleanModel): String  // ED
+    static clear(): String                       // ED 整屏
+    static clearLine(model: AnsiCleanModel): String  // EL（ALL 校验）
+    static clearLine(): String                   // EL 整行
+
+    // 滚动
     static scrollUp(count: UInt16): String   // SU
     static scrollDown(count: UInt16): String  // SD
     static scrollLeft(count: UInt16): String  // SL
     static scrollRight(count: UInt16): String // SR
+
+    // DEC 屏幕模式
+    static reverseScreen(): String  // DECSCNM 反转
+    static normalScreen(): String   // DECSCNM 正常
+    static originMode(): String     // DECOM 原点模式
+    static resetOriginMode(): String  // DECOM 重置
+    static setColumns132(): String  // DECCOLM 132 列
+    static setColumns80(): String   // DECCOLM 80 列
+    static alternateScreen(): String  // DEC 1049 备用屏
+    static mainScreen(): String       // DEC 1049 主屏
+
+    // DEC 滚动区域 (DECSTBM)
+    static setScrollRegion(top: UInt16, bottom: UInt16): String
+    static resetScrollRegion(): String
 }
+```
+
+### Color
+
+```cangjie
+public class Color {
+    static foreground(color: AnsiColor): String  // 前景色 SGR
+    static background(color: AnsiColor): String  // 背景色 SGR
+    static setColor(f: AnsiColor, b: AnsiColor): String  // 前背景同时设置
+    static setDefaultForeground(): String  // 默认前景色 (SGR 39)
+    static setDefaultBackground(): String  // 默认背景色 (SGR 49)
+    static setDefault(): String            // 恢复默认颜色
+}
+```
+
+### Style
+
+```cangjie
+public class Style {
+    static set(style: AnsiStyle): String    // 设置样式 (SGR 设置码)
+    static reset(style: AnsiStyle): String  // 重置样式 (SGR 重置码)
+}
+```
+
+### DEC 响应解析（dec/response.cj）
+
+```cangjie
+// Secondary DA（次生设备属性）
+parseSecondaryDA(raw): ?SecondaryDAInfo   // CSI > Pp ; Pv ; Pc c
+// DEC 私用模式查询
+parseDECMode(raw): ?Array<UInt16>         // CSI ? Ps ; ... $ y
+// DECRQSS 设置查询
+parseDECRQSS(raw): ?DECRQSSResult         // DCS 1 $ r 设置值 ST
 ```
 
 ---
@@ -267,22 +351,33 @@ public class Screen {
 基于 `bitarray` 库的 `PartitionedBitArray` 实现，64 位分区编码布局：
 
 ```
-位域         内容
-[0–14]      15 个样式位
-[15–16]     前景色类型 (0=None 1=16色 2=8bit 3=24bit)
-[17–40]     前景色值
-[41–42]     背景色类型
-[43–63]     背景色值
+位域              内容
+[0–13]           14 个样式位
+[14]             fgFlag（是否含前景色）
+[15]             bgFlag（是否含背景色）
+[16–39]          前景色值（24bit RGB）
+[40–63]          背景色值（24bit RGB）
 ```
 
 ```cangjie
-public class TextStyle <: Equatable & Codable<TextStyle> {
+public class TextStyle <: Equatable {
     init(fg!, bg!, styles!)          // 构造
-    isBold()/setBold(v) …           // 15 对样式方法
-    foreground()/setForeground(c)    // 颜色方法
-    background()/setBackground(c)
-    addStyle()/removeStyle()/getStyles()
-    toInteger()/fromInteger(v)       // Codable
+
+    // 14 个样式 mut prop
+    mut prop italic: Bool
+    mut prop bold: Bool
+    mut prop underLine: Bool
+    mut prop strikeThrough: Bool
+    mut prop overLine: Bool
+    mut prop superScript: Bool
+    mut prop subScript: Bool
+    // …（另有 deletedline(弃用)/blink/reverse/dim/conceal/DoubleUnderLine/framed/encircled）
+
+    // 颜色 mut prop
+    mut prop foreground: Option<AnsiColor>
+    mut prop background: Option<AnsiColor>
+
+    addStyle()/removeStyle()/getStyles()/clearStyles()/reset()
     toEscapedString(): String        // ANSI 序列输出
 }
 ```
@@ -321,7 +416,6 @@ StyledText("红色粗体")
 
 | 文件 | 类/入口 | 功能 |
 |------|---------|------|
-| `dec.cj` | `DEC` | 光标显隐、应用键、备用屏、滚动区、光标形状 |
 | `xterm.cj` | `XTerm` | 括号粘贴、焦点事件、同步输出、鼠标追踪、窗口操作 |
 | `kitty.cj` | `KittySGR` | 下划线风格 `4:0–5`、上划线、下划线颜色 |
 | `iterm2.cj` | `Iterm2` | Shell 集成 OSC 133、内联图片、剪贴板、徽章 |
@@ -329,49 +423,60 @@ StyledText("红色粗体")
 | `foot.cj` | `Foot` | 光标推入/pop、OSC 7 工作目录、通知 |
 | `hyperlink.cj` | `decorateHttpAddress()` | OSC 8 超链接 |
 
+> DEC 功能不在此目录——其术语符号在 core/，语义封装与响应解析在 dec/。
+
 ---
 
 ## 7 终端响应解析层（terminal/）
 
-纯函数解析器，不读写 stdin，不产生副作用。
+纯函数解析器，不读写 stdin，不产生副作用。DEC 响应解析已移入 dec/response.cj。
 
 ```cangjie
-// 基础工具（response.cj）
+// 基础工具（terminal/response.cj）
 stripCSI(raw): ?String
 stripOSC(raw): ?String
 parseCSIParams(raw, sep, terms): ?Array<String>
 parseOSCParams(raw, sep): ?Array<String>
 
-// ECMA-48（ecma48.cj）
+// ECMA-48（terminal/ecma48.cj）
 parseCpr(raw): ?CprResult
 parseDA(raw): ?Array<UInt16>
 parseDSR(raw): ?UInt8
 
-// DEC（dec.cj）
+// DEC（dec/response.cj）
 parseSecondaryDA(raw): ?SecondaryDAInfo
 parseDECMode(raw): ?Array<UInt16>
 
-// xterm（xterm.cj）
+// xterm（terminal/xterm.cj）
 parseWindowSize(raw): ?WindowSize
 parseWindowPixels(raw): ?WindowPixels
 parseWindowPosition(raw): ?WindowPosition
 parseWindowState(raw): ?UInt8
 
-// iTerm2（iterm2.cj）
+// iTerm2（terminal/iterm2.cj）
 parseCellSize(raw): ?CellSize
 parseColor(raw): ?ColorReport
 ```
 
 ---
 
-## 8 已知问题
+## 8 重要变更内容
 
-| 问题 | 说明 | 状态 |
+| 版本 | 变更 | 说明 |
 |------|------|------|
-| `AnsiLineStyle` 未被任何模块引用 | 死代码，保留以保持 ECMA-48 完整性 |  |
-| `compile-option = "-Woff unused"` 过于粗暴 | 覆盖所有未使用警告 |  |
-| 宏文件已移除 | `src/macros/` 目录为空 | ✅ 已清理 |
-| `Colorize` 已移除 | 纯委托类，已被 AnsiColor 直接替代 | ✅ 已清理 |
-| `csi_builder.cj` 已移除 | 与 csi.cj 中的 lambda 函数重复 | ✅ 已清理 |
-| `commands.cj` 已移除 | helpers 层直接使用即可 | ✅ 已清理 |
-| `ColorText` 已更名为 `StyledText` | 支持多段样式 | ✅ 已重构 |
+| 1.2.0 | 目录重构 | `helpers/` 更名 `dec/`，包名 `ansies.dec`，类名不变 |
+| 1.2.0 | DEC 功能归位 | DEC 术语符号在 `core/`，语义封装与响应解析并入 `dec/` |
+| 1.2.0 | 枚举符号变更 | AnsiColor：`Color8b(Byte)`→`IndexedColor(UInt8)`、`Color24b(UInt32)`→`TrueColor(UInt8,UInt8,UInt8)`、移除 `Default`；DECCursorStyle/UnderlineStyle/ProgressState 的 `toCode()`→`toEscapedCode()` |
+| 1.2.0 | `standards/dec.cj` 移除 | 光标功能→`Cursor`，屏幕功能→`Screen`，响应解析→`dec/response.cj` |
+| 1.2.0 | DCS 支持 | 新增 `core/dcs.cj` 通用 DCS 构建器与 DECRQSS |
+| 1.2.0 | DEC 补齐 | 新增 DECSC/DECRC/DECKPAM/DECKPNM 常量及 `savePosition()`/`restorePosition()`/键盘模式封装 |
+| 1.2.0 | Codable 接口废弃 | 移除 `core/codable.cj` 及全部类型实现，文档同步清理 |
+| 1.2.0 | `Colorize` 移除 | 纯委托类，由 AnsiColor 直接替代 |
+| 1.2.0 | `csi_builder.cj` 移除 | 与 csi.cj 中的 lambda 函数重复 |
+| 1.2.0 | `commands.cj` 移除 | dec 层直接使用即可 |
+| 1.2.0 | `ColorText` 更名 `StyledText` | 支持多段样式 |
+| 1.2.0 | 宏文件移除 | `src/macros/` 目录为空 |
+| 1.1.0 | 扩展色支持 | 3/4-bit、8-bit(256 色)、24-bit(真彩色) |
+| 1.0.0 | 核心完善 | 完全定义 C0/C1/CSI 常量符号和序列生成函数 |
+
+> 备注：`AnsiLineStyle` 当前未被任何模块引用，作为 ECMA-48 完整性保留；`compile-option = "-Woff unused"` 覆盖所有未使用警告。

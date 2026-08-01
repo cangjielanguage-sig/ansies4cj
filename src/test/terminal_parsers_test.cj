@@ -6,7 +6,7 @@ import std.unittest.testmacro.Expect
 import ansies.terminal.parseCpr
 import ansies.terminal.parseDSR
 import ansies.terminal.parseDA
-import ansies.terminal.parseSecondaryDA
+import ansies.dec.parseSecondaryDA
 import ansies.terminal.parseWindowSize
 import ansies.terminal.parseWindowPixels
 import ansies.terminal.parseWindowPosition

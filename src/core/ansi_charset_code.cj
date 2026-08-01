@@ -20,7 +20,7 @@ public enum AnsiCharsetCode <: ToString & Equatable<AnsiCharsetCode> {
             case UK            => r'A'
             case SPECIAL       => r'0'
             case ALT           => r'1'
-            case ALTSPECIAL   => r'2'
+            case ALTSPECIAL    => r'2'
             case TECHNICAL     => r'='
         }
     }

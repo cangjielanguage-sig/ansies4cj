@@ -3,44 +3,81 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.standards.DEC
-import ansies.standards.DECCursorStyle
+import ansies.dec.{Cursor, Screen, DECCursorStyle}
+import ansies.core.DECRQSS
+import ansies.dec.parseDECRQSS
 
 @Test
 public func decShowHideCursor(): Unit {
-    @Expect(DEC.showCursor(), "\u{1b}[?25h")
-    @Expect(DEC.hideCursor(), "\u{1b}[?25l")
+    @Expect(Cursor.showCursor(), "\u{1b}[?25h")
+    @Expect(Cursor.hideCursor(), "\u{1b}[?25l")
 }
 
 @Test
 public func decCursorKeys(): Unit {
-    @Expect(DEC.appCursorKeys(), "\u{1b}[?1h")
-    @Expect(DEC.normalCursorKeys(), "\u{1b}[?1l")
+    @Expect(Cursor.appCursorKeys(), "\u{1b}[?1h")
+    @Expect(Cursor.normalCursorKeys(), "\u{1b}[?1l")
 }
 
 @Test
 public func decScreenModes(): Unit {
-    @Expect(DEC.alternateScreen(), "\u{1b}[?1049h")
-    @Expect(DEC.mainScreen(), "\u{1b}[?1049l")
-    @Expect(DEC.reverseScreen(), "\u{1b}[?5h")
-    @Expect(DEC.normalScreen(), "\u{1b}[?5l")
+    @Expect(Screen.alternateScreen(), "\u{1b}[?1049h")
+    @Expect(Screen.mainScreen(), "\u{1b}[?1049l")
+    @Expect(Screen.reverseScreen(), "\u{1b}[?5h")
+    @Expect(Screen.normalScreen(), "\u{1b}[?5l")
 }
 
 @Test
 public func decScrollRegion(): Unit {
-    @Expect(DEC.setScrollRegion(5, 20), "\u{1b}[5;20r")
-    @Expect(DEC.resetScrollRegion(), "\u{1b}[r")
+    @Expect(Screen.setScrollRegion(5, 20), "\u{1b}[5;20r")
+    @Expect(Screen.resetScrollRegion(), "\u{1b}[r")
 }
 
 @Test
 public func decCursorStyle(): Unit {
-    @Expect(DEC.setCursorStyle(DECCursorStyle.BlinkBlock), "\u{1b}[1 q")
-    @Expect(DEC.setCursorStyle(DECCursorStyle.SteadyUnderline), "\u{1b}[4 q")
-    @Expect(DEC.resetCursorStyle(), "\u{1b}[0 q")
+    @Expect(Cursor.setCursorStyle(DECCursorStyle.BlinkBlock), "\u{1b}[1 q")
+    @Expect(Cursor.setCursorStyle(DECCursorStyle.SteadyUnderline), "\u{1b}[4 q")
+    @Expect(Cursor.resetCursorStyle(), "\u{1b}[0 q")
 }
 
 @Test
 public func decCursorStyleEnum(): Unit {
-    @Expect(DECCursorStyle.DefaultBlinkBlock.toCode(), 0u8)
-    @Expect(DECCursorStyle.SteadyBar.toCode(), 6u8)
+    @Expect(DECCursorStyle.DefaultBlinkBlock.toEscapedCode(), 0u8)
+    @Expect(DECCursorStyle.SteadyBar.toEscapedCode(), 6u8)
+}
+
+@Test
+public func decSaveRestorePosition(): Unit {
+    @Expect(Cursor.savePosition(), "\u{1b}7")
+    @Expect(Cursor.restorePosition(), "\u{1b}8")
+}
+
+@Test
+public func decKeypadMode(): Unit {
+    @Expect(Cursor.keypadApplication(), "\u{1b}=")
+    @Expect(Cursor.keypadNumeric(), "\u{1b}>")
+}
+
+@Test
+public func decRQSSRequest(): Unit {
+    @Expect(DECRQSS("r"), "\u{1b}P$qr\u{1b}\\")
+}
+
+@Test
+public func parseDECRQSSValid(): Unit {
+    let result = parseDECRQSS("\u{1b}P1$r5;20r\u{1b}\\")
+    @Expect(result.isSome(), true)
+    if (let Some(r) <- result) {
+        @Expect(r.valid, true)
+        @Expect(r.value, "5;20r")
+    }
+}
+
+@Test
+public func parseDECRQSSInvalid(): Unit {
+    let result = parseDECRQSS("\u{1b}P0$r\u{1b}\\")
+    @Expect(result.isSome(), true)
+    if (let Some(r) <- result) {
+        @Expect(r.valid, false)
+    }
 }

@@ -49,3 +49,9 @@ public let SS3: String = "${ESC}O"   // Single Shift 3，单次 G3
 
 public let ST : String = "${ESC}\\"  // String Terminator
 public let STS: String = "${ESC}S"   // Set Transmit State 
+
+///< DEC 私用 ESC 单字符序列
+public let DECSC  : String = "${ESC}7"   // Save Cursor（保存光标位置）
+public let DECRC  : String = "${ESC}8"   // Restore Cursor（恢复光标位置）
+public let DECKPAM: String = "${ESC}="   // Keypad Application Mode（应用键盘模式）
+public let DECKPNM: String = "${ESC}>"   // Keypad Numeric Mode（数字键盘模式）

@@ -16,9 +16,9 @@ See the Mulan PSL v2 for more details.
  * @copyright Copyright (C) 2024 by vchuoshen6.
  * @since 0.55.3
  */
-package ansies.helpers
+package ansies.dec
 
-import ansies.core.{CUU, CUD, CUF, CUB, CNL, CPL, CHA, CUP, CBT, CHT, HVP, SM, RM}
+import ansies.core.{CUU, CUD, CUF, CUB, CNL, CPL, CHA, CUP, CBT, CHT, HVP, SM, RM, DECSCUSR, DECSC, DECRC, DECKPAM, DECKPNM}
 
 /**@class Cursor
  * @brief 文本光标控制序列构造器
@@ -34,6 +34,25 @@ public class Cursor {
     public static func show(): String { SM(["?25"]) }
     ///< DEC private: 隐藏光标 (DECTCEM)
     public static func hide(): String { RM(["?25"]) }
+    ///< DECTCEM: 显示光标
+    public static func showCursor(): String { SM(["?25"]) }
+    ///< DECTCEM: 隐藏光标
+    public static func hideCursor(): String { RM(["?25"]) }
+    ///< DECCKM: 应用程序光标键模式（方向键发送 OABCD 而非 ABCD）
+    public static func appCursorKeys(): String { SM(["?1"]) }
+    ///< DECCKM: 正常光标键模式
+    public static func normalCursorKeys(): String { RM(["?1"]) }
+    ///< DECKPAM: 应用键盘模式（小键盘发送 SS3 序列）
+    public static func keypadApplication(): String { DECKPAM }
+    ///< DECKPNM: 数字键盘模式
+    public static func keypadNumeric(): String { DECKPNM }
+
+    //=== DEC 光标位置保存/恢复 ===//
+
+    ///< DECSC: 保存当前光标位置
+    public static func savePosition(): String { DECSC }
+    ///< DECRC: 恢复之前保存的光标位置
+    public static func restorePosition(): String { DECRC }
 
     /**@fn up
      * @brief 上移光标N行
@@ -128,4 +147,53 @@ public class Cursor {
     public static func toPrevTab(count: UInt16): String { CBT(count.toString()) }
 
     public static func toNextTab(count: UInt16): String { CHT(count.toString()) }
+
+    //=== DEC 光标形状 (DECSCUSR) ===//
+
+    ///< DECSCUSR: 设置光标形状
+    public static func setCursorStyle(style: DECCursorStyle): String {
+        DECSCUSR([style.toEscapedCode().toString()])
+    }
+
+    ///< DECSCUSR: 重置光标形状为默认 (块状闪烁)
+    public static func resetCursorStyle(): String {
+        DECSCUSR(["0"])
+    }
+}
+
+/**@enum DECCursorStyle
+ * @brief DECSCUSR 光标形状枚举
+ */
+public enum DECCursorStyle <: ToString {
+    | DefaultBlinkBlock       ///< 0: 默认 — 闪烁块状
+    | BlinkBlock              ///< 1: 闪烁块状
+    | SteadyBlock             ///< 2: 稳定块状
+    | BlinkUnderline          ///< 3: 闪烁下划线
+    | SteadyUnderline         ///< 4: 稳定下划线
+    | BlinkBar                ///< 5: 闪烁竖线
+    | SteadyBar               ///< 6: 稳定竖线
+
+    public func toEscapedCode(): UInt8 {
+        match(this) {
+            case DefaultBlinkBlock  => 0
+            case BlinkBlock         => 1
+            case SteadyBlock        => 2
+            case BlinkUnderline     => 3
+            case SteadyUnderline    => 4
+            case BlinkBar           => 5
+            case SteadyBar          => 6
+        }
+    }
+
+    public func toString(): String {
+        match(this) {
+            case DefaultBlinkBlock  => "DefaultBlinkBlock"
+            case BlinkBlock         => "BlinkBlock"
+            case SteadyBlock        => "SteadyBlock"
+            case BlinkUnderline     => "BlinkUnderline"
+            case SteadyUnderline    => "SteadyUnderline"
+            case BlinkBar           => "BlinkBar"
+            case SteadyBar          => "SteadyBar"
+        }
+    }
 }

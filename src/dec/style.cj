@@ -1,4 +1,4 @@
-package ansies.helpers
+package ansies.dec
 
 import ansies.core.{SGR, AnsiStyle}
 

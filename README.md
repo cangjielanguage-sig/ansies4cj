@@ -25,7 +25,7 @@
 
 ```cangjie
 for (c in [AnsiColor.Red, AnsiColor.Green, AnsiColor.Blue, AnsiColor.White, ...]) {
-    env.getStdOut().write(AnsiColor.background(c) + "  " + AnsiColor.reset() + " ")
+    env.getStdOut().write(Color.background(c) + "  " + SGR("0") + " ")
 }
 ```
 
@@ -33,24 +33,24 @@ for (c in [AnsiColor.Red, AnsiColor.Green, AnsiColor.Blue, AnsiColor.White, ...]
 
 ```cangjie
 for (cv in 0 .. 256) {
-    env.getStdOut().write(AnsiColor.background(AnsiColor.Color8b(UInt8(cv))) + " " + cv.toString() + " " + AnsiColor.reset())
+    env.getStdOut().write(Color.background(AnsiColor.IndexedColor(UInt8(cv))) + " " + cv.toString() + " " + SGR("0"))
 }
 ```
 
 ### 真彩色
 
 ```cangjie
-env.getStdOut().write(AnsiColor.background(AnsiColor.Color24b(0x00868B)) + " 0x00868B " + AnsiColor.reset())
-env.getStdOut().write(AnsiColor.foreground(AnsiColor.Color24b(0xFF4500)) + " 0xFF4500 " + AnsiColor.reset())
+env.getStdOut().write(Color.background(AnsiColor.parse("#00868B")) + " 0x00868B " + SGR("0"))
+env.getStdOut().write(Color.foreground(AnsiColor.parse("#FF4500")) + " 0xFF4500 " + SGR("0"))
 ```
 
 ### 前景/背景
 
 ```cangjie
-AnsiColor.foreground(AnsiColor.Red)        // → \033[31m
-AnsiColor.background(AnsiColor.Red)        // → \033[41m
-AnsiColor.foreground(AnsiColor.Color24b(rgb)) // → \033[38;2;R;G;Bm
-AnsiColor.reset()                          // → \033[0m
+Color.foreground(AnsiColor.Red)        // → \033[31m
+Color.background(AnsiColor.Red)        // → \033[41m
+Color.foreground(AnsiColor.TrueColor(r, g, b)) // → \033[38;2;R;G;Bm
+Color.setDefault()                     // → \033[0m
 ```
 
 ---
@@ -202,7 +202,6 @@ DEC.hideCursor()                                   // 隐藏光标
 
 ```
 standards/
-├── dec.cj        — DEC VTxxx (xterm/kitty/iTerm2/WinTerm/foot 均兼容)
 ├── xterm.cj      — xterm 特定扩展 (括号粘贴/鼠标/窗口)
 ├── kitty.cj      — kitty 扩展 (下划线风格/上划线)
 ├── iterm2.cj     — iTerm2 扩展 (shell 集成/内联图片)
@@ -211,7 +210,7 @@ standards/
 └── hyperlink.cj  — OSC 8 超链接 (kitty/iTerm2/WinTerm/foot 支持)
 ```
 
-使用 `core/` 和 `helpers/` 层的功能（颜色、样式、光标、屏幕）在所有主流终端中兼容。使用 `standards/` 层的功能建议根据目标终端选择性调用。
+使用 `core/` 和 `dec/` 层的功能（颜色、样式、光标、屏幕）在所有主流终端中兼容。使用 `standards/` 层的功能建议根据目标终端选择性调用。
 
 ---
 
@@ -230,11 +229,11 @@ cjpm run
 
 ```
 src/
-├── core/           ECMA-48 标准：类型/枚举/接口/CSI 94 函数/OSC 10 函数
-├── helpers/        无状态薄封装：Cursor, Screen
+├── core/           ECMA-48 + DEC 术语符号：类型/枚举/CSI 94 函数/OSC 10 函数/DCS 函数
+├── dec/            易用性封装：Cursor, Screen, Color, Style（含 DEC 功能与响应解析）
 ├── utils/          有状态工具类：TextStyle, StyledText
-├── standards/      终端特殊扩展：DEC, XTerm, KittySGR, WinTerm, Iterm2, Foot, hyperlink
-└── terminal/       响应解析：ecma48, dec, xterm, iterm2
+├── standards/      其他终端支持：XTerm, KittySGR, WinTerm, Iterm2, Foot, hyperlink
+└── terminal/       响应解析基础工具：ecma48, xterm, iterm2
 ```
 
 ---

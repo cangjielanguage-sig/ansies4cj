@@ -1,5 +1,21 @@
 # 变更历史
 
+## 1.3.105 (2026-08-01)
+
+- 目录重构：`helpers/` 更名 `dec/`，包名 `ansies.dec`
+- DEC 功能归位：`standards/dec.cj` 移除，功能并入 `dec/` 各助手类
+- DEC 响应解析并入 `dec/response.cj`
+- 新增 DECSC/DECRC/DECKPAM/DECKPNM 常量及语义封装
+- 新增 `core/dcs.cj` 通用 DCS 构建器与 DECRQSS
+- 枚举符号变更：AnsiColor `Color8b`→`IndexedColor`、`Color24b`→`TrueColor`、移除 `Default`
+- Codable 接口废弃，文档同步清理
+- AnsiStyle.DELETEDLINE 标记 `@Deprecated`
+- 示例新增终端交互查询（关闭回显 + 按字节读取 + 响应解析）
+- 修复交互读取：`readln()` 改为按字节读取，无需回车
+- 交互查询前后通过 `stty` 关闭/恢复终端回显
+- 文档同步：设计文档、API 文档、测试报告更新至当前实现
+- 版本号更新至 1.3.105
+
 ## 1.2.0 (2026-07-30)
 
 - 版本号更新至 1.2.0

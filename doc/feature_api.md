@@ -1,6 +1,6 @@
 # ansies 包 API 接口说明
 
-> 版本：1.2.0
+> 版本：1.3.105
 >
 > 本文档列出 `ansies` 包对外公开的全部 API，按包路径分类。
 
@@ -81,7 +81,7 @@ SCLIPBRD(args)   // 52: 剪贴板
 | Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
 | BrightBlack | BrightRed | BrightGreen | BrightYellow
 | BrightBlue | BrightMagenta | BrightCyan | BrightWhite
-| Color8b(Byte) | Color24b(UInt32) | Default
+| IndexedColor(UInt8) | TrueColor(UInt8, UInt8, UInt8)
 
 // 静态方法
 static reset(): String
@@ -89,21 +89,27 @@ static foreground(color: AnsiColor): String
 static background(color: AnsiColor): String
 static parse(value: String): AnsiColor
 static tryParse(value: String): ?AnsiColor
-static createFrom(name: String, palette): AnsiColor
+static createFrom(name: String, palette: HashMap<String, (R:Byte, G:Byte, B:Byte)>): AnsiColor
+static createFrom(name: String, palette: HashMap<String, UInt32>): AnsiColor
 
 // 实例方法
 func toEscapedCode(background!: Bool): Array<Byte>
 func toString(): String
+func getRGB(): (UInt8, UInt8, UInt8)
 
-// Codable 实现
-func toInteger(): UInt64
-static fromInteger(v: UInt64): AnsiColor
+// 颜色升降级
+func toTrueColor(): AnsiColor    // 升级为 24 位真彩色
+func toIndexedColor(): AnsiColor // 降级为 8 位索引色（W3C 亮度加权最近色）
+func toBaseColor(): AnsiColor    // 降级为 16 基础色
 ```
+
+> **createFrom 调色板**：从自定义调色板（RGB 元组或 `0xRRGGBB`）查找颜色名生成 `TrueColor`；key 不存在时抛 `IllegalArgumentException`。
+> **升降级示例**：`AnsiColor.Red.toTrueColor()` → `TrueColor(128,0,0)`；`TrueColor(255,0,0).toIndexedColor()` → `IndexedColor(9)`；`TrueColor(255,0,0).toBaseColor()` → `BrightRed`。
 
 ### AnsiStyle
 
 ```cangjie
-| ITALIC | BOLD | DELETEDLINE | UNDERLINE | BLINK
+| ITALIC | BOLD | DELETEDLINE(弃用) | UNDERLINE | BLINK
 | REVERSE | DIM | STRIKETHROUGH | CONCEAL
 | DOUBLE_UNDERLINE | FRAMED | ENCIRCLED | OVERLINE
 | SUPERSCRIPT | SUBSCRIPT
@@ -114,8 +120,6 @@ static reset(style: AnsiStyle): String
 static parse(value: String): AnsiStyle
 static tryParse(value: String): ?AnsiStyle
 func toString(): String
-func toInteger(): UInt64
-static fromInteger(v: UInt64): AnsiStyle
 ```
 
 ### AnsiCleanModel
@@ -127,22 +131,11 @@ func toEscapedCode(): Byte
 func toString(): String
 static parse(v: String): AnsiCleanModel
 static tryParse(v: String): ?AnsiCleanModel
-func toInteger(): UInt64
-static fromInteger(v: UInt64): AnsiCleanModel
-```
-
-### Codable 接口
-
-```cangjie
-public interface Codable<T> {
-    func toInteger(): UInt64
-    static func fromInteger(v: UInt64): T
-}
 ```
 
 ---
 
-## 二、ansies.helpers — 助手类
+## 二、ansies.dec — 助手类
 
 ### Cursor
 
@@ -166,6 +159,26 @@ static goto(row: UInt16, col: UInt16): String   // HVP / f
 static horizontalVerticalPosition(row, col): String
 static toPrevTab(count: UInt16): String
 static toNextTab(count: UInt16): String
+
+// DEC 光标显隐 (DECTCEM)
+static showCursor(): String
+static hideCursor(): String
+
+// DEC 光标键 (DECCKM)
+static appCursorKeys(): String
+static normalCursorKeys(): String
+
+// DEC 键盘模式
+static keypadApplication(): String  // DECKPAM
+static keypadNumeric(): String      // DECKPNM
+
+// DEC 光标位置保存/恢复
+static savePosition(): String    // DECSC
+static restorePosition(): String // DECRC
+
+// DEC 光标形状 (DECSCUSR)
+static setCursorStyle(style: DECCursorStyle): String
+static resetCursorStyle(): String
 ```
 
 ### Screen
@@ -179,6 +192,20 @@ static scrollLeft(count: UInt16): String
 static scrollRight(count: UInt16): String
 static clear(): String           // ENTIRE 模式
 static clearLine(): String       // ENTIRE 模式
+
+// DEC 屏幕模式
+static reverseScreen(): String  // DECSCNM 反转
+static normalScreen(): String   // DECSCNM 正常
+static originMode(): String     // DECOM 原点
+static resetOriginMode(): String  // DECOM 重置
+static setColumns132(): String  // DECCOLM 132 列
+static setColumns80(): String   // DECCOLM 80 列
+static alternateScreen(): String  // DEC 1049 备用屏
+static mainScreen(): String       // DEC 1049 主屏
+
+// DEC 滚动区域 (DECSTBM)
+static setScrollRegion(top: UInt16, bottom: UInt16): String
+static resetScrollRegion(): String
 ```
 
 ---
@@ -191,28 +218,26 @@ static clearLine(): String       // ENTIRE 模式
 init(fg!: ?AnsiColor = None, bg!: ?AnsiColor = None,
      styles!: Array<AnsiStyle> = [])
 
-// 15 对样式查询/设置方法
-isItalic(): Bool         / setItalic(v: Bool)
-isBold(): Bool           / setBold(v: Bool)
-isDeletedLine(): Bool    / setDeletedLine(v: Bool)
-isUnderline(): Bool      / setUnderline(v: Bool)
-isBlink(): Bool          / setBlink(v: Bool)
-isReverse(): Bool        / setReverse(v: Bool)
-isDim(): Bool            / setDim(v: Bool)
-isStrikethrough(): Bool  / setStrikethrough(v: Bool)
-isConceal(): Bool        / setConceal(v: Bool)
-isDoubleUnderline(): Bool/ setDoubleUnderline(v: Bool)
-isFramed(): Bool         / setFramed(v: Bool)
-isEncircled(): Bool      / setEncircled(v: Bool)
-isOverline(): Bool       / setOverline(v: Bool)
-isSuperscript(): Bool    / setSuperscript(v: Bool)
-isSubscript(): Bool      / setSubscript(v: Bool)
+// 14 个样式 mut prop
+mut prop italic: Bool
+mut prop bold: Bool
+mut prop deletedline: Bool  // 弃用，请使用 strikeThrough
+mut prop underLine: Bool
+mut prop blink: Bool
+mut prop reverse: Bool
+mut prop dim: Bool
+mut prop strikeThrough: Bool
+mut prop conceal: Bool
+mut prop DoubleUnderLine: Bool
+mut prop framed: Bool
+mut prop encircled: Bool
+mut prop overLine: Bool
+mut prop superScript: Bool
+mut prop subScript: Bool
 
-// 颜色
-foreground(): ?AnsiColor
-setForeground(c: ?AnsiColor)
-background(): ?AnsiColor
-setBackground(c: ?AnsiColor)
+// 颜色 mut prop
+mut prop foreground: Option<AnsiColor>
+mut prop background: Option<AnsiColor>
 
 // 批量操作
 addStyle(styles: Array<AnsiStyle>)
@@ -266,35 +291,7 @@ printAt(row: UInt16, col: UInt16)
 
 ## 四、ansies.standards — 终端扩展
 
-### DEC（DEC VTxxx）
-
-```cangjie
-// 光标
-static showCursor(): String          // DECTCEM
-static hideCursor(): String
-static appCursorKeys(): String       // DECCKM
-static normalCursorKeys(): String
-
-// 屏幕
-static alternateScreen(): String     // 1049
-static mainScreen(): String
-static reverseScreen(): String       // DECSCNM
-static setColumns132(): String
-static setColumns80(): String
-
-// 滚动区
-static setScrollRegion(top, bottom): String  // DECSTBM
-static resetScrollRegion(): String
-
-// 光标形状
-static setCursorStyle(style: DECCursorStyle): String
-static resetCursorStyle(): String
-
-// DECCursorStyle 枚举
-| DefaultBlinkBlock(0) | BlinkBlock(1) | SteadyBlock(2)
-| BlinkUnderline(3) | SteadyUnderline(4)
-| BlinkBar(5) | SteadyBar(6)
-```
+> DEC 功能不在此目录——其术语符号在 `core/`，语义封装与响应解析在 `dec/`（见第二章）。
 
 ### XTerm
 
@@ -338,7 +335,7 @@ static underlineColor(R, G, B): String
 static underlineColor256(idx): String
 static resetUnderlineColor(): String
 
-enum UnderlineStyle <: ToString & Codable {
+enum UnderlineStyle <: ToString {
     | None(0) | Straight(1) | Double(2) | Curly(3) | Dotted(4) | Dashed(5)
 }
 ```
@@ -353,7 +350,7 @@ static setCurrentDir(path: String): String
 static enableWin32Input(): String
 static disableWin32Input(): String
 
-enum ProgressState <: ToString & Codable {
+enum ProgressState <: ToString {
     | Hide(0) | Default(1) | Error(2) | Warning(3) | Paused(4)
 }
 ```
@@ -416,11 +413,12 @@ parseDA(raw): ?Array<UInt16>              // 设备属性
 parseDSR(raw): ?UInt8                     // 设备状态
 ```
 
-### DEC（dec.cj）
+### DEC（dec/response.cj）
 
 ```cangjie
 parseSecondaryDA(raw): ?SecondaryDAInfo   // \033[>Pp;Pv;Pcc
 parseDECMode(raw): ?Array<UInt16>         // DEC 模式查询
+parseDECRQSS(raw): ?DECRQSSResult         // DCS 1 $ r 设置值 ST
 ```
 
 ### xterm（xterm.cj）
@@ -447,16 +445,16 @@ parseColor(raw): ?ColorReport             // OSC 1337;Color=idx r g b ST
 
 ```cangjie
 import ansies.core.AnsiColor
-import ansies.helpers.Cursor
+import ansies.dec.Cursor
 import std.env
 
-env.getStdOut().write(AnsiColor.foreground(AnsiColor.Red) + "红色文本" + SGR("0"))
+env.getStdOut().write(Color.foreground(AnsiColor.Red) + "红色文本" + SGR("0"))
 ```
 
 ### 光标控制
 
 ```cangjie
-import ansies.helpers.Cursor
+import ansies.dec.Cursor
 import std.env
 
 env.getStdOut().write(Cursor.to(10, 5) + "位置" + Cursor.up(2))
@@ -474,28 +472,54 @@ StyledText("标题")
     .printAt(1, 1)
 ```
 
-### DEC 私用模式
+### DEC 私用模式（dec/ 助手）
 
 ```cangjie
-import ansies.standards.DEC
+import ansies.dec.Screen
 import std.env
 
-env.getStdOut().write(DEC.alternateScreen())
+env.getStdOut().write(Screen.alternateScreen())
 // ... 在备用屏中输出内容
-env.getStdOut().write(DEC.mainScreen())
+env.getStdOut().write(Screen.mainScreen())
 ```
 
-### 响应解析
+### 终端交互查询（关闭回显 + 按字节读取）
 
 ```cangjie
+import ansies.core.DSR
 import ansies.terminal.parseCpr
+import ansies.dec.parseDECMode
+import std.env
+import std.process.*
+import std.io.StringBuilder
 
-// 发送查询
+// 1. 关闭终端回显，避免查询序列与回复显示在屏幕上
+execute("stty", ["-echo"])
+
+// 2. 发送查询序列并刷新
 env.getStdOut().write(DSR(["6"]))
-// 读取终端回复（由应用层在合适时机执行）
-let raw = env.getStdIn().readLine()
-let pos = parseCpr(raw)
+env.getStdOut().flush()
+
+// 3. 按字节读取终端回复，直到遇到最终字节 R 为止
+let buf = StringBuilder()
+while (true) {
+    let r = env.getStdIn().read()          // read() 返回 ?Rune，无需回车
+    if (let Some(ch) <- r) {
+        buf.append(ch)
+        if (ch == r'R') { break }          // CSI 回复以最终字节结尾
+    } else { break }
+}
+
+// 4. 解析回复
+if (let Some(pos) <- parseCpr(buf.toString())) {
+    println("光标位置: " + pos.row.toString() + "," + pos.col.toString())
+}
+
+// 5. 恢复终端回显（建议用 finally 保证）
+execute("stty", ["echo"])
 ```
+
+> **注意**：终端回复（如 `\033[12;24R`）不以换行结尾，必须按字节读取而非 `readln()`；交互前后应关闭/恢复终端回显，避免查询序列与回复显示在屏幕上。
 
 ---
 
@@ -513,12 +537,13 @@ let pos = parseCpr(raw)
 | `core/ansi_font.cj` | ansies.core | AnsiFont 类 |
 | `core/ansi_charset_code.cj` | ansies.core | AnsiCharsetCode 枚举 |
 | `core/ansi_line_style.cj` | ansies.core | AnsiLineStyle 枚举 |
-| `core/codable.cj` | ansies.core | Codable 接口 |
-| `helpers/cursor.cj` | ansies.helpers | Cursor 光标控制 |
-| `helpers/screen.cj` | ansies.helpers | Screen 屏幕擦除 |
+| `dec/cursor.cj` | ansies.dec | Cursor 光标控制（含 DEC 光标功能） |
+| `dec/screen.cj` | ansies.dec | Screen 屏幕控制（含 DEC 屏幕功能） |
+| `dec/color.cj` | ansies.dec | Color 颜色助手 |
+| `dec/style.cj` | ansies.dec | Style 样式助手 |
+| `dec/response.cj` | ansies.dec | DEC 响应解析（SecondaryDA/DECMode/DECRQSS） |
 | `utils/text_style.cj` | ansies.utils | TextStyle 样式聚合 |
 | `utils/styled_text.cj` | ansies.utils | StyledText 多段文本 |
-| `standards/dec.cj` | ansies.standards | DEC 扩展 |
 | `standards/xterm.cj` | ansies.standards | xterm 扩展 |
 | `standards/kitty.cj` | ansies.standards | kitty 扩展 |
 | `standards/iterm2.cj` | ansies.standards | iTerm2 扩展 |
@@ -527,6 +552,5 @@ let pos = parseCpr(raw)
 | `standards/hyperlink.cj` | ansies.standards | 超链接 |
 | `terminal/response.cj` | ansies.terminal | 响应基础解析 |
 | `terminal/ecma48.cj` | ansies.terminal | ECMA-48 解析 |
-| `terminal/dec.cj` | ansies.terminal | DEC 解析 |
 | `terminal/xterm.cj` | ansies.terminal | xterm 解析 |
 | `terminal/iterm2.cj` | ansies.terminal | iTerm2 解析 |

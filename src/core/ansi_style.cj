@@ -30,7 +30,7 @@ import std.convert.Parsable
 public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
     | ITALIC              ///< 3:  斜体
     | BOLD                ///< 1:  粗体
-    | DELETEDLINE         ///< 已废弃，使用 STRIKETHROUGH
+    | @Deprecated DELETEDLINE   ///< 已废弃，请使用 STRIKETHROUGH
     | UNDERLINE           ///< 4:  下划线
     | BLINK               ///< 5:  闪烁
     | REVERSE             ///< 7:  逆转（前景/背景反转）

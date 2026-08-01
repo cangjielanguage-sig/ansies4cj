@@ -44,6 +44,46 @@ private let PALETTE: Array<(UInt8, UInt8, UInt8)> = Array<(UInt8, UInt8, UInt8)>
 })
 //cjlint-ignore -end description
 
+// In class IllegalArgumentException
+private func toBaseColor(x: UInt8): AnsiColor {
+    match(x) {
+        case 0  => Black
+        case 1  => Red
+        case 2  => Green
+        case 3  => Yellow
+        case 4  => Blue
+        case 5  => Magenta
+        case 6  => Cyan
+        case 7  => White
+        case 8  => BrightBlack
+        case 9  => BrightRed
+        case 10 => BrightGreen
+        case 11 => BrightYellow
+        case 12 => BrightBlue
+        case 13 => BrightMagenta
+        case 14 => BrightCyan
+        case 15 => BrightWhite
+        case _  => throw IllegalArgumentException("无效的参数，必须在区间0..=15内。")
+    }
+}
+
+private func getNearestColor(r:UInt8, g: UInt8, b: UInt8): AnsiColor {
+    var best = -1
+    var minDist = Float32.Max //cjlint-ignore !G.VAR.02 description
+    for (i in 0 .. 16) {
+        let (ir, ig, ib) = PALETTE[i]
+        let dist = 
+            (0.299 * (Float32(r) - Float32(ir)) * (Float32(r) - Float32(ir))) + 
+            (0.587 * (Float32(g) - Float32(ig)) * (Float32(g) - Float32(ig))) +
+            (0.114 * (Float32(b) - Float32(ib)) * (Float32(b) - Float32(ib)))
+        if (minDist > dist) {
+            minDist = dist
+            best = i
+        }
+    }
+    toBaseColor(UInt8(best))
+}
+
 public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
     | Black             //Black
     | Red               //Maroon
@@ -128,9 +168,12 @@ public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
                             UInt8.parse("0x" + value[3 .. 5]),
                             UInt8.parse("0x" + value[5 .. 7])
                         )
+                    } else {
+                        throw IllegalFormatException("无效的颜色字符串格式！")
                     }
+                } else {
+                    throw IllegalFormatException("无效的颜色字符串格式！")
                 }
-                throw IllegalFormatException("无效的颜色字符串格式！")
         }
     }
 
@@ -240,44 +283,19 @@ public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
 
     public func toBaseColor(): AnsiColor {
         match(this) {
-            case TrueColor(r, g, b) => toIndexedColor().toBaseColor()
-                var best = -1
-                var minDist = Float32.Max //cjlint-ignore !G.VAR.02 description
-                for (i in 0 .. 16) {
-                    let (ir, ig, ib) = PALETTE[i]
-                    let dist = 
-                        (0.299 * (Float32(r) - Float32(ir)) * (Float32(r) - Float32(ir))) + 
-                        (0.587 * (Float32(g) - Float32(ig)) * (Float32(g) - Float32(ig))) +
-                        (0.114 * (Float32(b) - Float32(ib)) * (Float32(b) - Float32(ib)))
-                    if (minDist > dist) {
-                        minDist = dist
-                        best = i
-                    }
+            case TrueColor(r, g, b) => getNearestColor(r, g, b)
+            case IndexedColor(x) =>
+                if (x < 16) {
+                    toBaseColor(x)
+                } else {
+                    let (r, g, b) = PALETTE[Int64(x)]
+                    getNearestColor(r, g, b)
                 }
-                match(best) {
-                    case 0  => Black
-                    case 1  => Red
-                    case 2  => Green
-                    case 3  => Yellow
-                    case 4  => Blue
-                    case 5  => Magenta
-                    case 6  => Cyan
-                    case 7  => White
-                    case 8  => BrightBlack
-                    case 9  => BrightRed
-                    case 10 => BrightGreen
-                    case 11 => BrightYellow
-                    case 12 => BrightBlue
-                    case 13 => BrightMagenta
-                    case 14 => BrightCyan
-                    case 15 => BrightWhite
-                    case _  => Black           //仅为满足语法结构需要
-                }
-            case IndexedColor(_) => this.toTrueColor().toBaseColor()    
             case _ => this
         }
     }
 
+    // 允许用户从自定义的调色板中创建真彩色，支持RGB和32位整数两种类型的调色板。
     // In class IllegalArgumentException
     public static func createFrom(name: String, palette: HashMap<String, (R:Byte, G:Byte, B:Byte)>): AnsiColor {
         if (! palette.contains(name)) {
@@ -286,7 +304,6 @@ public enum AnsiColor <: Equatable<AnsiColor> & Parsable<AnsiColor> & ToString {
         let (r, g, b) = palette[name]
         AnsiColor.TrueColor(r, g, b)
     }
-
     // In class IllegalArgumentException
     public static func createFrom(name: String, palette: HashMap<String, UInt32>): AnsiColor {
         if (! palette.contains(name)) {

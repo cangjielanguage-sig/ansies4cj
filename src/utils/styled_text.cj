@@ -9,7 +9,7 @@ import std.collection.ArrayList
 import std.env
 
 import ansies.core.{SGR, AnsiColor, AnsiStyle}
-import ansies.helpers.Cursor
+import ansies.dec.Cursor
 
 /// 样式化文本片段
 private class Segment {
