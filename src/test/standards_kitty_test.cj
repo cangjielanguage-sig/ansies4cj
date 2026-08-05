@@ -3,33 +3,33 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.standards.KittySGR
-import ansies.standards.UnderlineStyle
-import ansies.standards.WinTerm
-import ansies.standards.ProgressState
-import ansies.standards.decorateHttpAddress
+import ansies.extensions.Kitty
+import ansies.extensions.UnderlineStyle
+import ansies.extensions.WinTerm
+import ansies.extensions.ProgressState
+import ansies.api.Hyperlink
 
 // ====================== Kitty ======================
 
 @Test
 public func kittyUnderlineStyle(): Unit {
-    @Expect(KittySGR.underlineStyle(UnderlineStyle.Straight), "\u{1b}[4:1m")
-    @Expect(KittySGR.underlineStyle(UnderlineStyle.Double), "\u{1b}[4:2m")
-    @Expect(KittySGR.underlineStyle(UnderlineStyle.Curly), "\u{1b}[4:3m")
-    @Expect(KittySGR.underlineStyle(UnderlineStyle.Dotted), "\u{1b}[4:4m")
-    @Expect(KittySGR.underlineStyle(UnderlineStyle.Dashed), "\u{1b}[4:5m")
-    @Expect(KittySGR.resetUnderline(), "\u{1b}[4:0m")
+    @Expect(Kitty.underlineStyle(UnderlineStyle.Straight), "\u{1b}[4:1m")
+    @Expect(Kitty.underlineStyle(UnderlineStyle.Double), "\u{1b}[4:2m")
+    @Expect(Kitty.underlineStyle(UnderlineStyle.Curly), "\u{1b}[4:3m")
+    @Expect(Kitty.underlineStyle(UnderlineStyle.Dotted), "\u{1b}[4:4m")
+    @Expect(Kitty.underlineStyle(UnderlineStyle.Dashed), "\u{1b}[4:5m")
+    @Expect(Kitty.resetUnderline(), "\u{1b}[4:0m")
 }
 
 @Test
 public func kittyOverline(): Unit {
-    @Expect(KittySGR.overline(), "\u{1b}[53m")
-    @Expect(KittySGR.resetOverline(), "\u{1b}[55m")
+    @Expect(Kitty.overline(), "\u{1b}[53m")
+    @Expect(Kitty.resetOverline(), "\u{1b}[55m")
 }
 
 @Test
 public func kittyUnderlineColor(): Unit {
-    @Expect(KittySGR.resetUnderlineColor(), "\u{1b}[59m")
+    @Expect(Kitty.resetUnderlineColor(), "\u{1b}[59m")
 }
 
 @Test
@@ -58,6 +58,6 @@ public func winTermProgressEnum(): Unit {
 
 @Test
 public func hyperlink(): Unit {
-    let result = decorateHttpAddress("https://example.com", dispText: "click")
+    let result = Hyperlink.decorate("https://example.com", dispText: "click")
     @Expect(result, "\u{1b}]8;;https://example.com\u{1b}\\click\u{1b}]8;;\u{1b}\\")
 }

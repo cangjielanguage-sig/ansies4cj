@@ -3,7 +3,7 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.dec.Cursor
+import ansies.api.Cursor
 
 @Test
 public func cursorReset(): Unit {

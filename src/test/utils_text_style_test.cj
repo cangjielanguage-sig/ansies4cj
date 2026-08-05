@@ -5,7 +5,7 @@ import std.unittest.testmacro.Expect
 
 import ansies.core.AnsiColor
 import ansies.core.AnsiStyle
-import ansies.utils.TextStyle
+import ansies.api.TextStyle
 
 @Test
 public func textStyleInit(): Unit {
@@ -103,7 +103,7 @@ public func textStyleEquality(): Unit {
 @Test
 public func textStyleToEscapedString(): Unit {
     let ts = TextStyle(fg: Some(AnsiColor.Red), styles: [AnsiStyle.BOLD])
-    @Expect(ts.toEscapedString(), "\u{1b}[38;2;128;0;0;1m")
+    @Expect(ts.toEscapedString(), "\u{1b}[31;1m")
 }
 
 @Test

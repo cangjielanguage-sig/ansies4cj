@@ -1,0 +1,945 @@
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+  <title>Cangjie Code Coverage Report</title>
+  <style media="screen" type="text/css">
+  body
+{
+  color: #000000;
+  background-color: #FFFFFF;
+}
+
+a:link
+{
+  color: #000080;
+  text-decoration: underline;
+}
+a:visited
+{
+  color: maroon;
+  text-decoration: underline;
+}
+a:active
+{
+  color: #000080;
+  text-decoration: underline;
+}
+
+td
+{
+  font-family: sans-serif;
+}
+td.title
+{
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 10px;
+  font-size: 20pt;
+  font-weight: 700;
+}
+td.headerName
+{
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  color: #000;
+  padding-right: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+td.headerValue
+{
+  text-align: left;
+  color: #284FA8;
+  font-family: sans-serif;
+  font-weight: 700;
+  white-space: nowrap;
+}
+td.headerTableEntry
+{
+  text-align: right;
+  color: #000;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 0 4px 0 12px;
+  background-color: #ADD8E6;
+}
+td.headerValueLeg
+{
+  text-align: left;
+  color: #000;
+  font-size: 0.8em;
+  white-space: nowrap;
+  padding-top: 2px;
+}
+td.hr
+{
+  background-color: navy;
+  height:3px;
+}
+td.footer
+{
+  text-align: center;
+  padding-top: 3px;
+  font-family: sans-serif;
+}
+
+/* Cangjie Coverage Table Head */
+td.coverTableHead
+{
+  text-align: center;
+  color: #ffffff;
+  background-color: SteelBlue;
+  font-family: sans-serif;
+  font-size: 1.2em;
+  white-space: nowrap;
+  padding: 4px 4px;
+}
+
+/* Cangjie Coverage File */
+td.coverFile
+{
+  text-align: left;
+  padding-left: 10px;
+  padding-right: 20px;
+  color: #000;
+  background-color: #ADD8E6;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 1.1em;
+}
+td.coverBar
+{
+  padding-left: 10px;
+  padding-right: 10px;
+  background-color: #ADD8E6;
+}
+td.coverBarOutline
+{
+  background-color: #ffffff;
+}
+
+/* Cangjie Coverage Value */
+td.coverValue
+{
+  padding: 2px 10px 0 10px;
+  text-align: right;
+  font-family: sans-serif;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* Cangjie Coverage Link Details */
+a.detail {
+  font-size: 80%;
+}
+a.detail:link,
+a.detail:visited {
+  color: #B8D0FF;
+}
+a.detail:active {
+  color: #FFFFFF;
+}
+
+.graph-container {
+  /* Chart Container Style */
+  color: #000;
+  font-weight: 700;
+  float: left;
+}
+
+.graph {
+  /*Chart body style*/
+  float: left;
+  background-color: #fff;
+  position: relative;
+  width: 280px;
+  padding: 0;
+}
+
+.graph .bar {
+    display: block;
+    position: relative;
+    border: 1px solid #000;
+    text-align: center;
+    color: white;
+    height: 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.9;
+}
+
+/* Cangjie Coverage Graph Bar */
+.graph .bar span{
+    position:absolute;
+    left:1em
+}
+
+td.coveredLine,
+span.coveredLine
+{
+    background-color: LightGreen!important;
+}
+
+td.uncoveredLine,
+span.uncoveredLine
+{
+    background-color: LightPink!important;
+}
+
+.linebranch, .linecount
+{
+    border-right: 1px gray solid;
+    background-color: lightgray;
+}
+
+.linebranchDetails
+{
+    position: relative;
+}
+.linebranchSummary
+{
+    cursor: help;
+}
+.linebranchContents
+{
+    font-family: sans-serif;
+    font-size: small;
+    text-align: left;
+    position: absolute;
+    width: 15em;
+    padding: 1em;
+    background: white;
+    border: solid gray 1px;
+    box-shadow: 5px 5px 10px gray;
+    z-index: 1; /* show in front of the table entries */
+}
+
+.takenBranch
+{
+    color: Green!important;
+    cursor: help;
+}
+
+.notTakenBranch
+{
+    color: Red!important;
+    cursor: help;
+}
+
+.src
+{
+    padding-left: 13px;
+}
+
+.srcHeader,
+span.takenBranch,
+span.notTakenBranch
+{
+    font-family: "Fira Code", "Consolas", "Courier New", Courier, monospace;
+    font-weight: 700;
+}
+
+pre
+{
+    height: 15px;
+    margin: 0;
+}
+
+.lineno {
+    background-color: #EFE383;
+}
+.lineno {
+    border-right: 1px solid #BBB15F;
+}
+  </style>
+</head>
+
+<body>
+
+  <table width="100%" border="0" cellspacing="0" cellpadding="0">
+    <tr><td class="title">Cangjie Code Coverage Report</td></tr>
+    <hr class="hr" />
+
+    <tr>
+      <td width="100%">
+        <table cellpadding="1" border="0" width="100%">
+          <tr>
+            <td class="headerName">File:</td>
+            <td class="headerValue">src/core/csi.cj</td>
+            <td width="5%"></td>
+            <td width="15%"></td>
+            <td width="10%" class="headerValue" style="text-align:right;">Hit</td>
+            <td width="10%" class="headerValue" style="text-align:right;">Total</td>
+            <td width="15%" class="headerValue" style="text-align:right;">Coverage</td>
+          </tr>
+          <tr>
+            <td class="headerName">Date:</td>
+            <td class="headerValue">2026-08-04 17:50:56</td>
+            <td></td>
+            <td class="headerName">Lines:</td>
+            <td class="headerTableEntry">95</td>
+            <td class="headerTableEntry">95</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">100.0 %</td>
+          </tr>
+          <tr>
+            <td class="headerName">Legend:</td>
+            <td class="headerValueLeg">
+              <span style="background-color:LightPink">low: &lt; 75.0 %</span>
+              <span style="background-color:Yellow">medium: &gt;= 75.0 %</span>
+              <span style="background-color:LightGreen">high: &gt;= 90.0 %</span>
+            </td>
+            <td></td>
+            <td class="headerName">Branches:</td>
+            <td class="headerTableEntry">-</td>
+            <td class="headerTableEntry">-</td>
+            <td class="headerTableEntry" style="background-color:LightGreen">-</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <hr class="hr" />
+  </table>
+
+  <br>
+  <table cellspacing="0" cellpadding="1">
+     <tr>
+      <td width="6%" align="right" class="srcHeader">Line</td>
+      <td width="6%" align="center" class="srcHeader">Branch</td>
+      <td width="6%" align="center" class="srcHeader">Hit</td>
+      <td width="72%" align="left" class="srcHeader src">Source</td>
+    </tr>
+
+    <tr>
+<td align="right" class="lineno"><pre>1</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>package ansies.core</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>2</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>3</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>/**@file csi.cj</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>4</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre> * @brief CSI 控制函数全集 — 94 个符合 ECMA-48 标准的 CSI 序列生成函数</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>5</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre> * @package ansies.core</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>6</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre> */</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>7</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre></pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>8</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CBT : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5A}" }             ///&lt;Z: Cursor Backward Tabulation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>9</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CHA : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{47}" }             ///&lt;G: Cursor Character Absolute</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>10</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CHT : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{49}" }             ///&lt;I: Cursor Forward Tabulation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>11</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CNL : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{45}" }             ///&lt;E: Cursor Next Line</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>12</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CPL : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{46}" }             ///&lt;F: Cursor Preceding Line</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>13</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CPR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{52}" }             ///&lt;R: Active Position Report</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>14</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CTC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{57}" }             ///&lt;W: Cursor Tabulation Control</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>15</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CUB : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{44}" }             ///&lt;D: Cursor Left</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>16</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CUD : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{42}" }             ///&lt;B: Cursor Down</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>17</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CUF : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{43}" }             ///&lt;C: Cursor Right</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>18</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CUP : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{48}" }             ///&lt;H: Cursor Position</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>19</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CUU : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{41}" }             ///&lt;A: Cursor Up</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>20</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let CVT : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{59}" }             ///&lt;Y: Cursor Line Tabulation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>21</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DA  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{63}" }             ///&lt;c: Device Attributes</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>22</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DAQ : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6F}" }             ///&lt;o: Define Area Qualification</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>23</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DCH : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{50}" }             ///&lt;P: Delete Character</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>24</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DL  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4D}" }             ///&lt;M: Delete Line</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>25</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DSR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6E}" }             ///&lt;n: Device Status Report</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>26</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DTA : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{54}" }       ///&lt; T: Dimension Text Area</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>27</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let EA  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4F}" }             ///&lt;O: Erase In Area</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>28</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let ECH : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{58}" }             ///&lt;X: Erase Character</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>29</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let ED  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4A}" }             ///&lt;J: Erase In Page</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>30</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let EF  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4E}" }             ///&lt;N: Erase In Field</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>31</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let EL  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4B}" }             ///&lt;K: Erase In Line</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>32</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let FNK : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{57}" }             ///&lt;W: Function Key</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>33</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let FNT : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{44}" }       ///&lt; D: Font Selection</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>34</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let GCC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5F}" }             ///&lt;_: Graphic Character Combination</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>35</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let GSM : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{42}" }       ///&lt; B: Graphic Size Modification</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>36</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let GSS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{43}" }       ///&lt; C: Graphic Size Selection</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>37</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let HPA : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{60}" }             ///&lt;`: Character Position Absolute</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>38</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let HPB : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6A}" }             ///&lt;j: Character Position Backward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>39</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let HPR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{61}" }             ///&lt;a: Character Position Forward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>40</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let HVP : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{66}" }             ///&lt;f: Character And Line Position</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>41</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let ICH : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{40}" }             ///&lt;@: Insert Character</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>42</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let IDCS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4F}" }       ///&lt; O: Identify Device Control String</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>43</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let IGS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4D}" }       ///&lt; M: Identify Graphic Subrepertoire</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>44</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let IL  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{4C}" }             ///&lt;L: Insert Line</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>45</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let JFY : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{46}" }       ///&lt; F: Justify</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>46</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let MC  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{69}" }             ///&lt;i: Media Copy</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>47</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let MW  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{55}" }             ///&lt;U: Message Waiting</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>48</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PEC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5A}" }       ///&lt; Z: Presentation Expand Or Contract</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>49</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PFS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4A}" }       ///&lt; J: Page Format Selection</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>50</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PP  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{56}" }             ///&lt;V: Preceding Page</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>51</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PPA : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{50}" }       ///&lt; P: Page Position Absolute</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>52</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PPB : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{52}" }       ///&lt; R: Page Position Backward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>53</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PPR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{51}" }       ///&lt; Q: Page Position Forward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>54</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let PTX : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5C}" }             ///&lt;\: Parallel Texts</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>55</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let QUAD: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{48}" }       ///&lt; H: Quad</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>56</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let REP : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{62}" }             ///&lt;b: Repeat</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>57</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let RM  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6C}" }             ///&lt;l: Reset Mode</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>58</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SACS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5C}" }       ///&lt; \: Set Additional Character Separation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>59</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SAPV: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5D}" }       ///&lt; ]: Select Alternative Presentation Variants</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>60</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount "><pre></pre></td>
+<td align="left" class="src "><pre>///&lt; e: Thin Space Specification (see TSS below)</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>61</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SCP : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{6B}" }       ///&lt; k: Select Character Path</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>62</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SCS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{67}" }       ///&lt; g: Set Character Spacing</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>63</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SD  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{54}" }             ///&lt;T: Scroll Down</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>64</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SDS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5D}" }             ///&lt;]: Start Directed String</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>65</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SEE : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{51}" }             ///&lt;Q: Select Editing Extent</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>66</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SEF : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{59}" }       ///&lt; Y: Sheet Eject And Feed</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>67</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SGR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6D}" }             ///&lt;m: Select Graphic Rendition</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>68</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SHS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4B}" }       ///&lt; K: Select Character Spacing</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>69</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SIMD: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5E}" }             ///&lt;^: Select Implicit Movement Direction</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>70</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SL  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{40}" }       ///&lt; @: Scroll Left</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>71</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SLH : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{55}" }       ///&lt; U: Set Line Home</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>72</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SLL : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{56}" }       ///&lt; V: Set Line Limit</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>73</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SLS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{68}" }       ///&lt; h: Set Line Spacing</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>74</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SM  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{68}" }             ///&lt;h: Set Mode</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>75</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DECRQM: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{24}\u{70}" }      ///&lt;$ p: Request Mode</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>76</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SPD : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{53}" }       ///&lt; S: Select Presentation Directions</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>77</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SPH : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{69}" }       ///&lt; i: Set Page Home</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>78</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SPI : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{47}" }       ///&lt; G: Spacing Increment</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>79</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SPL : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{6A}" }       ///&lt; j: Set Page Limit</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>80</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SPQR: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{58}" }       ///&lt; X: Select Print Quality And Rapidity</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>81</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SR  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{41}" }       ///&lt; A: Scroll Right</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>82</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SRCS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{66}" }       ///&lt; f: Set Reduced Character Separation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>83</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SRS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{5B}" }             ///&lt;[: Start Reversed String</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>84</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SSU : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{49}" }       ///&lt; I: Select Size Unit</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>85</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SSW : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5B}" }       ///&lt; [: Set Space Width</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>86</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let STAB: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{5E}" }       ///&lt; ^: Selective Tabulation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>87</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SU  : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{53}" }             ///&lt;S: Scroll Up</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>88</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SVS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{4C}" }       ///&lt; L: Select Line Spacing</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>89</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TAC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{62}" }       ///&lt; b: Tabulation Aligned Centred</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>90</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TALE: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{61}" }       ///&lt; a: Tabulation Aligned Leading Edge</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>91</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TATE: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{60}" }       ///&lt; `: Tabulation Aligned Trailing Edge</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>92</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TBC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{67}" }             ///&lt;g: Tabulation Clear</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>93</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TCC : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{63}" }       ///&lt; c: Tabulation Centred On Character</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>94</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TSR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{64}" }       ///&lt; d: Tabulation Stop Remove</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>95</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let TSS : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{65}" }       ///&lt; e: Thin Space Specification</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>96</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let VPA : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{64}" }             ///&lt;d: Line Position Absolute</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>97</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let VPB : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{6B}" }             ///&lt;k: Line Position Backward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>98</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let VPR : (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{65}" }             ///&lt;e: Line Position Forward</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>99</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DECSTBM: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{72}" }          ///&lt;r: Set Top And Bottom Margins</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>100</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let XTWINOPTS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{74}" }        ///&lt;t: Window Manipulation</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>101</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let SAVCURS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{73}" }          ///&lt;s: Save Cursor Position</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>102</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let RSTCURS: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{75}" }          ///&lt;u: Restore Cursor Position</pre></td>
+</tr>
+<tr>
+<td align="right" class="lineno"><pre>103</pre></td>
+<td align="right" class="linebranch"></td>
+<td align="center" class="linecount coveredLine"><pre>Y</pre></td>
+<td align="left" class="src coveredLine"><pre>public let DECSCUSR: (args: Array&lt;String&gt;)-&gt; String = { args =&gt; "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{71}" }   ///&lt; q: Set Cursor Style</pre></td>
+</tr>
+
+  </table>
+  <br>
+
+  <table width="100%" border="0" cellspacing="0" cellpadding="0">
+    <tr><td class="hr"><td></tr>
+    <tr><td class="footer">Generated by: cjcov (Version Cangjie Coverage: 1.0.5)</a></td></tr>
+  </table>
+  <br>
+
+</body>
+
+</html>

@@ -24,7 +24,7 @@ import std.convert.Parsable
  * @breif 文本样式枚举
  * @note 终端对部分样式的支持存在差异：
  *       - BOLD/DIM/ITALIC/UNDERLINE/BLINK/REVERSE/STRIKETHROUGH/CONCEAL: 广泛支持
- *       - DOUBLE_UNDERLINE/OVERLINE: kitty/iTerm2/WezTerm/foot 支持
+ *       - DOUBLEUNDERLINE/OVERLINE: kitty/iTerm2/WezTerm/foot 支持
  *       - FRAMED/ENCIRCLED/SUPERSCRIPT/SUBSCRIPT: 有限支持
  */
 public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
@@ -37,7 +37,7 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
     | DIM                 ///< 2:  弱化（降低强度）
     | STRIKETHROUGH       ///< 9:  删除线
     | CONCEAL             ///< 8:  隐藏（不可见文本）
-    | DOUBLE_UNDERLINE    ///< 21: 双下划线
+    | DOUBLEUNDERLINE    ///< 21: 双下划线
     | FRAMED              ///< 51: 边框
     | ENCIRCLED           ///< 52: 圈
     | OVERLINE            ///< 53: 上划线
@@ -55,7 +55,7 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
             case DIM              => "Dim"
             case STRIKETHROUGH    => "StrikeThrough"
             case CONCEAL          => "Conceal"
-            case DOUBLE_UNDERLINE => "DoubleUnderLine"
+            case DOUBLEUNDERLINE => "DoubleUnderLine"
             case FRAMED           => "Framed"
             case ENCIRCLED        => "Encircled"
             case OVERLINE         => "OverLine"
@@ -64,8 +64,26 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
         }
     }
 
-    public operator func ==(other: AnsiStyle): Bool {
-        this.toEscapedCode() == other.toEscapedCode()
+    public operator func ==(other: AnsiStyle): Bool {  //cjlint-ignore !G.OPR.01 description
+        match((this, other)) {
+            case (ITALIC         ,ITALIC         ) => true
+            case (BOLD           ,BOLD           ) => true
+            case (DELETEDLINE    ,DELETEDLINE    ) => true
+            case (UNDERLINE      ,UNDERLINE      ) => true
+            case (BLINK          ,BLINK          ) => true
+            case (REVERSE        ,REVERSE        ) => true
+            case (DIM            ,DIM            ) => true
+            case (STRIKETHROUGH  ,STRIKETHROUGH  ) => true
+            case (CONCEAL        ,CONCEAL        ) => true
+            case (DOUBLEUNDERLINE,DOUBLEUNDERLINE) => true
+            case (FRAMED         ,FRAMED         ) => true
+            case (ENCIRCLED      ,ENCIRCLED      ) => true
+            case (OVERLINE       ,OVERLINE       ) => true
+            case (SUPERSCRIPT    ,SUPERSCRIPT    ) => true
+            case (SUBSCRIPT      ,SUBSCRIPT      ) => true
+            case _ => false
+
+        }
     }
 
     // in class IllegalArgumentException
@@ -80,7 +98,7 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
             case "DIM"               => DIM
             case "STRIKETHROUGH"     => STRIKETHROUGH
             case "CONCEAL"           => CONCEAL
-            case "DOUBLEUNDERLINE"   => DOUBLE_UNDERLINE
+            case "DOUBLEUNDERLINE"   => DOUBLEUNDERLINE
             case "FRAMED"            => FRAMED
             case "ENCIRCLED"         => ENCIRCLED
             case "OVERLINE"          => OVERLINE
@@ -95,27 +113,6 @@ public enum AnsiStyle <: ToString & Equatable<AnsiStyle> & Parsable<AnsiStyle> {
             parse(value)
         } catch(_) {
             None
-        }
-    }
-
-    // 生成控制码
-    public func toEscapedCode(isSet!: Bool = true): Byte {
-        match(this) {
-            case ITALIC           => if (isSet) { 3 }  else { 23 }
-            case BOLD             => if (isSet) { 1 }  else { 21 }
-            case DIM              => if (isSet) { 2 }  else { 22 }
-            case UNDERLINE        => if (isSet) { 4 }  else { 24 }
-            case BLINK            => if (isSet) { 5 }  else { 25 }
-            case REVERSE          => if (isSet) { 7 }  else { 27 }
-            case CONCEAL          => if (isSet) { 8 }  else { 28 }
-            case STRIKETHROUGH    => if (isSet) { 9 }  else { 29 }
-            case DELETEDLINE      => if (isSet) { 9 }  else { 29 }
-            case DOUBLE_UNDERLINE => if (isSet) { 21 } else { 24 }
-            case FRAMED           => if (isSet) { 51 } else { 54 }
-            case ENCIRCLED        => if (isSet) { 52 } else { 54 }
-            case OVERLINE         => if (isSet) { 53 } else { 55 }
-            case SUPERSCRIPT      => if (isSet) { 73 } else { 75 }
-            case SUBSCRIPT        => if (isSet) { 74 } else { 75 }
         }
     }
 }

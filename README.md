@@ -4,7 +4,7 @@
 ![语言](https://img.shields.io/badge/语言-仓颉-orange)
 ![平台](https://img.shields.io/badge/平台-Linux%20%7C%20Windows-lightgrey)
 ![构建](https://img.shields.io/badge/构建-cjpm%20build-success)
-![测试](https://img.shields.io/badge/测试-97%2F97%20通过-brightgreen)
+![测试](https://img.shields.io/badge/测试-116%2F116%20通过-brightgreen)
 ![许可证](https://img.shields.io/badge/许可证-MulanPSL2-green)
 
 基于 ECMA-48 / ISO 6429 标准，为仓颉控制台程序提供文本颜色、样式、光标控制、屏幕擦除等功能。支持 16 色/256 色/24 位真彩色、15 种文本样式、DEC/xterm/kitty 等终端扩展、终端响应解析。
@@ -19,9 +19,9 @@
 - **屏幕**：擦除、滚动
 - **多段文本**：`StyledText` 支持链式设置不同颜色/样式的多段落
 - **样式聚合**：`TextStyle` 通过 64 位位域管理颜色与样式组合，支持 `toInteger()/fromInteger()` 串行化
-- **终端扩展**：DEC（备用屏、滚动区、光标形状）、xterm（括号粘贴、焦点、鼠标、窗口）、kitty（下划线风格）、Windows Terminal（进度条）、iTerm2（Shell 集成、内联图片）、foot
-- **响应解析**：纯函数解析器，解析终端回复（CPR、DA、窗口大小等）
-- **零硬编码**：所有转义序列通过 `core/csi.cj` 的 94 个 CSI lambda 函数生成
+- **终端扩展**：DEC（备用屏、滚动区、光标形状，api 层）、xterm（括号粘贴、焦点、鼠标、窗口）、kitty（下划线风格）、Windows Terminal（进度条）、iTerm2（Shell 集成、内联图片）、foot
+- **响应解析**：纯函数解析器，解析终端回复（CPR、DA、DSR、SecondaryDA、DECRQSS、OSC 颜色、窗口大小等）；`Query` 生成查询请求、`Response` 解析回复，一一对偶
+- **零硬编码**：所有转义序列通过 `core/csi.cj` 的 95 个 CSI lambda 函数生成（含 DECRQM）
 
 ---
 
@@ -56,7 +56,7 @@ env.getStdOut().write(Color.foreground(AnsiColor.parse("#FF4500")) + " 0xFF4500 
 Color.foreground(AnsiColor.Red)        // → \033[31m
 Color.background(AnsiColor.Red)        // → \033[41m
 Color.foreground(AnsiColor.TrueColor(r, g, b)) // → \033[38;2;R;G;Bm
-Color.setDefault()                     // → \033[0m
+Color.setDefault()                     // → \033[39;49m
 ```
 
 ---
@@ -67,8 +67,8 @@ Color.setDefault()                     // → \033[0m
 
 ```cangjie
 for (s in [AnsiStyle.BOLD, AnsiStyle.ITALIC, AnsiStyle.UNDERLINE,
-           AnsiStyle.OVERLINE, AnsiStyle.DOUBLE_UNDERLINE, ...]) {
-    env.getStdOut().write(AnsiStyle.set(s) + s.toString() + AnsiStyle.reset(s))
+           AnsiStyle.OVERLINE, AnsiStyle.DOUBLEUNDERLINE, ...]) {
+    env.getStdOut().write(Style.set(s) + s.toString() + Style.reset(s))
 }
 ```
 
@@ -111,7 +111,7 @@ StyledText("粗体").bold()
 ```cangjie
 let ts = TextStyle(fg: Some(AnsiColor.Red), bg: Some(AnsiColor.White),
                    styles: [AnsiStyle.BOLD, AnsiStyle.ITALIC])
-println(ts.toEscapedString())          // → \033[31;47;1;3m
+println(ts.toEscapedString())          // → \033[31;47;3;1m
 
 let v = ts.toInteger()                 // → UInt64
 let ts2 = TextStyle.fromInteger(v)    // → 还原
@@ -148,12 +148,12 @@ Screen.scrollDown(3)                     // 下滚3行
 ## DEC 扩展
 
 ```cangjie
-DEC.alternateScreen()                              // 切换到备用屏
-DEC.mainScreen()                                   // 返回主屏
-DEC.setScrollRegion(5, 20)                         // 设置滚动区
-DEC.setCursorStyle(DECCursorStyle.SteadyBlock)      // 设置光标形状
-DEC.showCursor()                                   // 显示光标
-DEC.hideCursor()                                   // 隐藏光标
+Screen.alternateScreen()                                  // 切换到备用屏
+Screen.mainScreen()                                       // 返回主屏
+Screen.setScrollRegion(5, 20)                             // 设置滚动区
+Cursor.setCursorStyle(AnsiCursorStyle.SteadyBlock)        // 设置光标形状
+Cursor.showCursor()                                       // 显示光标
+Cursor.hideCursor()                                       // 隐藏光标
 ```
 
 ---
@@ -204,19 +204,20 @@ DEC.hideCursor()                                   // 隐藏光标
 
 ### 判断依据
 
-本库的 `standards/` 目录按终端来源分类：
+本库的 `extensions/` 目录按终端来源分类：
 
 ```
-standards/
+extensions/
 ├── xterm.cj      — xterm 特定扩展 (括号粘贴/鼠标/窗口)
 ├── kitty.cj      — kitty 扩展 (下划线风格/上划线)
 ├── iterm2.cj     — iTerm2 扩展 (shell 集成/内联图片)
 ├── winterm.cj    — Windows Terminal 扩展 (进度条)
-├── foot.cj       — foot 扩展 (光标推入/OSC 7)
-└── hyperlink.cj  — OSC 8 超链接 (kitty/iTerm2/WinTerm/foot 支持)
+└── foot.cj       — foot 扩展 (光标推入/OSC 7)
 ```
 
-使用 `core/` 和 `dec/` 层的功能（颜色、样式、光标、屏幕）在所有主流终端中兼容。使用 `standards/` 层的功能建议根据目标终端选择性调用。
+OSC 8 超链接（`Hyperlink.decorate`）为跨终端标准协议，归 api 层（`api/hyperlink.cj`），不在此目录。
+
+使用 `core/` 和 `api/` 层的功能（颜色、样式、光标、屏幕、响应解析）在所有主流终端中兼容。使用 `extensions/` 层的功能建议根据目标终端选择性调用。
 
 ---
 
@@ -235,11 +236,10 @@ cjpm run
 
 ```
 src/
-├── core/           ECMA-48 + DEC 术语符号：类型/枚举/CSI 94 函数/OSC 10 函数/DCS 函数
-├── dec/            易用性封装：Cursor, Screen, Color, Style（含 DEC 功能与响应解析）
-├── utils/          有状态工具类：TextStyle, StyledText
-├── standards/      其他终端支持：XTerm, KittySGR, WinTerm, Iterm2, Foot, hyperlink
-└── terminal/       响应解析基础工具：ecma48, xterm, iterm2
+├── core/           ECMA-48 + DEC 术语符号：类型/枚举/CSI 95 函数/OSC 10 函数/DCS 函数/响应基础工具与结果类型
+├── api/            语义化封装：Cursor, Screen, Color, Style, TextStyle, Query, Response, Hyperlink, Window
+├── utils/          有状态工具类：StyledText
+└── extensions/     其他终端支持：XTerm, Kitty, WinTerm, Iterm2, Foot + 单一终端解析
 ```
 
 ---
@@ -305,7 +305,7 @@ src/
 
 ```shell
 cjpm build     # 编译
-cjpm test      # 运行测试（97 用例需全部通过）
+cjpm test      # 运行测试（116 用例需全部通过）
 cjpm test --coverage && cjcov -r . -o doc/cjcov --html-details -s src   # 覆盖率
 cd examples/demo && cjpm run   # 运行演示
 ```

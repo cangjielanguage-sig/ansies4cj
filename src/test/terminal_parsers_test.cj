@@ -3,40 +3,37 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.terminal.parseCpr
-import ansies.terminal.parseDSR
-import ansies.terminal.parseDA
-import ansies.dec.parseSecondaryDA
-import ansies.terminal.parseWindowSize
-import ansies.terminal.parseWindowPixels
-import ansies.terminal.parseWindowPosition
-import ansies.terminal.parseWindowState
-import ansies.terminal.parseCellSize
-import ansies.terminal.parseColor
+import ansies.api.Response
+import ansies.extensions.parseWindowSize
+import ansies.extensions.parseWindowPixels
+import ansies.extensions.parseWindowPosition
+import ansies.extensions.parseWindowState
+import ansies.extensions.parseCellSize
+import ansies.extensions.parseColor
 
 // ====================== ECMA-48 ======================
 
 @Test
 public func parseCprValid(): Unit {
-    let result = parseCpr("\u{1b}[12;24R")
+    let result = Response.parseCpr("\u{1b}[12;24R")
     @Expect(result.isSome(), true)
 }
 
 @Test
 public func parseCprInvalid(): Unit {
-    @Expect(parseCpr("not a CPR").isNone(), true)
-    @Expect(parseCpr("").isNone(), true)
+    @Expect(Response.parseCpr("not a CPR").isNone(), true)
+    @Expect(Response.parseCpr("").isNone(), true)
 }
 
 @Test
 public func parseDSRValid(): Unit {
-    let result = parseDSR("\u{1b}[0n")
+    let result = Response.parseDSR("\u{1b}[0n")
     @Expect(result.isSome(), true)
 }
 
 @Test
 public func parseDAValid(): Unit {
-    let result = parseDA("\u{1b}[?62;1;2;4;6;8;9;22c")
+    let result = Response.parseDA("\u{1b}[?62;1;2;4;6;8;9;22c")
     @Expect(result.isSome(), true)
 }
 
@@ -44,7 +41,7 @@ public func parseDAValid(): Unit {
 
 @Test
 public func parseSecondaryDAValid(): Unit {
-    let result = parseSecondaryDA("\u{1b}[>1;10;0c")
+    let result = Response.parseSecondaryDA("\u{1b}[>1;10;0c")
     @Expect(result.isSome(), true)
 }
 

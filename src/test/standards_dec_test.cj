@@ -3,9 +3,10 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.dec.{Cursor, Screen, DECCursorStyle}
+import ansies.api.{Cursor, Screen}
+import ansies.core.{AnsiCursorStyle, AnsiParameterProvider}
 import ansies.core.DECRQSS
-import ansies.dec.parseDECRQSS
+import ansies.api.Response
 
 @Test
 public func decShowHideCursor(): Unit {
@@ -35,15 +36,15 @@ public func decScrollRegion(): Unit {
 
 @Test
 public func decCursorStyle(): Unit {
-    @Expect(Cursor.setCursorStyle(DECCursorStyle.BlinkBlock), "\u{1b}[1 q")
-    @Expect(Cursor.setCursorStyle(DECCursorStyle.SteadyUnderline), "\u{1b}[4 q")
+    @Expect(Cursor.setCursorStyle(AnsiCursorStyle.BlinkingBlock), "\u{1b}[1 q")
+    @Expect(Cursor.setCursorStyle(AnsiCursorStyle.SteadyUnderline), "\u{1b}[4 q")
     @Expect(Cursor.resetCursorStyle(), "\u{1b}[0 q")
 }
 
 @Test
 public func decCursorStyleEnum(): Unit {
-    @Expect(DECCursorStyle.DefaultBlinkBlock.toEscapedCode(), 0u8)
-    @Expect(DECCursorStyle.SteadyBar.toEscapedCode(), 6u8)
+    @Expect(AnsiCursorStyle.BlinkingBlockDefault.parameters(), ["0"])
+    @Expect(AnsiCursorStyle.SteadyBar.parameters(), ["6"])
 }
 
 @Test
@@ -65,7 +66,7 @@ public func decRQSSRequest(): Unit {
 
 @Test
 public func parseDECRQSSValid(): Unit {
-    let result = parseDECRQSS("\u{1b}P1$r5;20r\u{1b}\\")
+    let result = Response.parseDECRQSS("\u{1b}P1$r5;20r\u{1b}\\")
     @Expect(result.isSome(), true)
     if (let Some(r) <- result) {
         @Expect(r.valid, true)
@@ -75,7 +76,7 @@ public func parseDECRQSSValid(): Unit {
 
 @Test
 public func parseDECRQSSInvalid(): Unit {
-    let result = parseDECRQSS("\u{1b}P0$r\u{1b}\\")
+    let result = Response.parseDECRQSS("\u{1b}P0$r\u{1b}\\")
     @Expect(result.isSome(), true)
     if (let Some(r) <- result) {
         @Expect(r.valid, false)

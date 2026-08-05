@@ -22,3 +22,7 @@ cangjie-repo.toml
 log
 report
 tmp
+
+# cjcov 生成的第三方依赖覆盖率与日志（不提交）
+doc/cjcov/.._.._.cjpm_git_*
+doc/cjcov/cjcov_logs/

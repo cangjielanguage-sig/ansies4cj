@@ -1,5 +1,27 @@
 # 变更历史
 
+## 1.3.105 (2026-08-04)
+
+- 目录重构：`dec/` → `api/`（语义化封装），`standards/` + `terminal/` → `extensions/`（按终端一文件归集）
+- 响应解析重排：标准族（ECMA-48/DEC/OSC）解析归 `api/Response`，单一终端解析归 `extensions/`；结果类型移入 `core/`（每类型一文件）
+- 新增 `api/Query`：与 `Response` 对偶的标准族查询请求（CPR/DA/DSR/SecondaryDA/DECRQSS/OSC 颜色）
+- 新增 OSC 颜色查询/解析：`Query.paletteColor/foregroundColor/backgroundColor/cursorColor` ↔ `Response.parseOscColor/parsePaletteColor`，结果类型 `OscColor`/`PaletteColor`
+- 新增 `core/csi.cj` 的 `DECRQM`（CSI ? Ps $ p 模式查询）
+- 新增 `core/ansi_parameter_composer.cj`：`AnsiParameterComposer` 参数组合器（组合内容由调用方决定）
+- TextStyle 颜色编码采用方案 A（高字节标签：0=None/1=索引色/2=基础色/3=Default，真彩色走 fgFlag），修复 TrueColor/Default 往返
+- 废弃移除：`ansi_font.cj`（AnsiFont）、`ansi_charset.cj`（AnsiCharset）及对应参数提供者接线
+- 修复：`AnsiColorConverter.getNearestColor` Int16 距离平方溢出（改 Int32）；`AnsiStyle.==` 补 `SUBSCRIPT` 分支；`AnsiCleanModel` 参数提供者 ENTIRE/ALL 编码修正
+- 测试：97 → 116 用例，新增 `core_parameter_composer_test.cj`、`api_query_test.cj`
+- 示例：`examples/demo` 按终端分组重写（标准/xterm/kitty/iTerm2/WinTerm/foot/超链接/查询对偶）
+- 文档同步：README、设计文档、API 文档、测试报告更新至当前实现
+
+### 语义归集（后续调整）
+
+- OSC 终端窗口设置（标题/颜色/调色板/剪贴板）统一归 `Window` 类；`Color` 回归纯 SGR 文本颜色
+- `decorateHttpAddress` 改为 `Hyperlink.decorate`：`Hyperlink` 类封装 OSC 8 超链接文本装饰
+- `setCursorColor` 从 `Color`/`Cursor` 归入 `Window`（光标颜色属终端窗口配置）
+- 删除 `DefaultColor`/`Palette`/`Clipboard` 独立类，功能合并至 `Window`/`Color`
+
 ## 1.3.105 (2026-08-01)
 
 - 目录重构：`helpers/` 更名 `dec/`，包名 `ansies.dec`

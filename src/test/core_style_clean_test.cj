@@ -3,8 +3,8 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.core.{AnsiStyle, AnsiCleanModel}
-import ansies.dec.Style
+import ansies.core.{AnsiStyle, AnsiCleanModel, AnsiStyleSpec, AnsiParameterProvider}
+import ansies.api.Style
 
 // ====================== AnsiStyle ======================
 
@@ -28,33 +28,33 @@ public func styleTryParse(): Unit {
 
 @Test
 public func styleToEscapedCode(): Unit {
-    @Expect(AnsiStyle.BOLD.toEscapedCode(), 1u8)
-    @Expect(AnsiStyle.DIM.toEscapedCode(), 2u8)
-    @Expect(AnsiStyle.ITALIC.toEscapedCode(), 3u8)
-    @Expect(AnsiStyle.UNDERLINE.toEscapedCode(), 4u8)
-    @Expect(AnsiStyle.BLINK.toEscapedCode(), 5u8)
-    @Expect(AnsiStyle.REVERSE.toEscapedCode(), 7u8)
-    @Expect(AnsiStyle.CONCEAL.toEscapedCode(), 8u8)
-    @Expect(AnsiStyle.STRIKETHROUGH.toEscapedCode(), 9u8)
-    @Expect(AnsiStyle.DELETEDLINE.toEscapedCode(), 9u8)
-    @Expect(AnsiStyle.DOUBLE_UNDERLINE.toEscapedCode(), 21u8)
-    @Expect(AnsiStyle.FRAMED.toEscapedCode(), 51u8)
-    @Expect(AnsiStyle.ENCIRCLED.toEscapedCode(), 52u8)
-    @Expect(AnsiStyle.OVERLINE.toEscapedCode(), 53u8)
-    @Expect(AnsiStyle.SUPERSCRIPT.toEscapedCode(), 73u8)
-    @Expect(AnsiStyle.SUBSCRIPT.toEscapedCode(), 74u8)
+    @Expect(AnsiStyleSpec(AnsiStyle.BOLD, isSet: true).parameters(), ["1"])
+    @Expect(AnsiStyleSpec(AnsiStyle.DIM, isSet: true).parameters(), ["2"])
+    @Expect(AnsiStyleSpec(AnsiStyle.ITALIC, isSet: true).parameters(), ["3"])
+    @Expect(AnsiStyleSpec(AnsiStyle.UNDERLINE, isSet: true).parameters(), ["4"])
+    @Expect(AnsiStyleSpec(AnsiStyle.BLINK, isSet: true).parameters(), ["5"])
+    @Expect(AnsiStyleSpec(AnsiStyle.REVERSE, isSet: true).parameters(), ["7"])
+    @Expect(AnsiStyleSpec(AnsiStyle.CONCEAL, isSet: true).parameters(), ["8"])
+    @Expect(AnsiStyleSpec(AnsiStyle.STRIKETHROUGH, isSet: true).parameters(), ["9"])
+    @Expect(AnsiStyleSpec(AnsiStyle.DELETEDLINE, isSet: true).parameters(), ["9"])
+    @Expect(AnsiStyleSpec(AnsiStyle.DOUBLEUNDERLINE, isSet: true).parameters(), ["21"])
+    @Expect(AnsiStyleSpec(AnsiStyle.FRAMED, isSet: true).parameters(), ["51"])
+    @Expect(AnsiStyleSpec(AnsiStyle.ENCIRCLED, isSet: true).parameters(), ["52"])
+    @Expect(AnsiStyleSpec(AnsiStyle.OVERLINE, isSet: true).parameters(), ["53"])
+    @Expect(AnsiStyleSpec(AnsiStyle.SUPERSCRIPT, isSet: true).parameters(), ["73"])
+    @Expect(AnsiStyleSpec(AnsiStyle.SUBSCRIPT, isSet: true).parameters(), ["74"])
 }
 
 @Test
 public func styleToEscapedCodeReset(): Unit {
-    @Expect(AnsiStyle.BOLD.toEscapedCode(isSet: false), 21u8)
-    @Expect(AnsiStyle.ITALIC.toEscapedCode(isSet: false), 23u8)
-    @Expect(AnsiStyle.STRIKETHROUGH.toEscapedCode(isSet: false), 29u8)
-    @Expect(AnsiStyle.DOUBLE_UNDERLINE.toEscapedCode(isSet: false), 24u8)
-    @Expect(AnsiStyle.FRAMED.toEscapedCode(isSet: false), 54u8)
-    @Expect(AnsiStyle.OVERLINE.toEscapedCode(isSet: false), 55u8)
-    @Expect(AnsiStyle.SUPERSCRIPT.toEscapedCode(isSet: false), 75u8)
-    @Expect(AnsiStyle.SUBSCRIPT.toEscapedCode(isSet: false), 75u8)
+    @Expect(AnsiStyleSpec(AnsiStyle.BOLD, isSet: false).parameters(), ["21"])
+    @Expect(AnsiStyleSpec(AnsiStyle.ITALIC, isSet: false).parameters(), ["23"])
+    @Expect(AnsiStyleSpec(AnsiStyle.STRIKETHROUGH, isSet: false).parameters(), ["29"])
+    @Expect(AnsiStyleSpec(AnsiStyle.DOUBLEUNDERLINE, isSet: false).parameters(), ["24"])
+    @Expect(AnsiStyleSpec(AnsiStyle.FRAMED, isSet: false).parameters(), ["54"])
+    @Expect(AnsiStyleSpec(AnsiStyle.OVERLINE, isSet: false).parameters(), ["55"])
+    @Expect(AnsiStyleSpec(AnsiStyle.SUPERSCRIPT, isSet: false).parameters(), ["75"])
+    @Expect(AnsiStyleSpec(AnsiStyle.SUBSCRIPT, isSet: false).parameters(), ["75"])
 }
 
 @Test
@@ -69,7 +69,8 @@ public func styleSetReset(): Unit {
 public func styleEquality(): Unit {
     @Expect(AnsiStyle.BOLD == AnsiStyle.BOLD, true)
     @Expect(AnsiStyle.BOLD == AnsiStyle.ITALIC, false)
-    @Expect(AnsiStyle.DELETEDLINE == AnsiStyle.STRIKETHROUGH, true)
+    @Expect(AnsiStyle.DELETEDLINE == AnsiStyle.DELETEDLINE, true)
+    @Expect(AnsiStyle.DELETEDLINE == AnsiStyle.STRIKETHROUGH, false)
 }
 
 // ====================== AnsiCleanModel ======================
@@ -90,8 +91,8 @@ public func cleanTryParse(): Unit {
 
 @Test
 public func cleanToEscapedCode(): Unit {
-    @Expect(AnsiCleanModel.TOEND.toEscapedCode(), 0u8)
-    @Expect(AnsiCleanModel.TOBEGIN.toEscapedCode(), 1u8)
-    @Expect(AnsiCleanModel.ENTIRE.toEscapedCode(), 2u8)
-    @Expect(AnsiCleanModel.ALL.toEscapedCode(), 3u8)
+    @Expect(AnsiCleanModel.TOEND.parameters(), ["0"])
+    @Expect(AnsiCleanModel.TOBEGIN.parameters(), ["1"])
+    @Expect(AnsiCleanModel.ENTIRE.parameters(), ["2"])
+    @Expect(AnsiCleanModel.ALL.parameters(), ["3"])
 }

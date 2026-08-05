@@ -72,6 +72,7 @@ public let SLH : (args: Array<String>)-> String = { args => "${CSI}${String.join
 public let SLL : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{56}" }       ///< V: Set Line Limit 
 public let SLS : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{68}" }       ///< h: Set Line Spacing 
 public let SM  : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{68}" }             ///<h: Set Mode
+public let DECRQM: (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{24}\u{70}" }      ///<$ p: Request Mode
 public let SPD : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{53}" }       ///< S: Select Presentation Directions
 public let SPH : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{69}" }       ///< i: Set Page Home 
 public let SPI : (args: Array<String>)-> String = { args => "${CSI}${String.join(args, delimiter: ";")}\u{20}\u{47}" }       ///< G: Spacing Increment

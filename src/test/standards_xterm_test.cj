@@ -3,7 +3,7 @@ package ansies.test
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.standards.XTerm
+import ansies.extensions.XTerm
 
 @Test
 public func xtermBracketedPaste(): Unit {

@@ -4,7 +4,7 @@ import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
 import ansies.core.AnsiCleanModel
-import ansies.dec.Screen
+import ansies.api.Screen
 
 @Test
 public func screenClear(): Unit {

@@ -1,31 +1,39 @@
 # ansies 测试报告
 
-> 版本：1.3.105 | 日期：2026-08-01
+> 版本：1.3.105 | 日期：2026-08-04
 
 ## 1 测试文件清单
 
 | 测试文件 | 覆盖模块 | 测试函数数 |
 |---------|---------|-----------|
-| `core_color_test.cj` | AnsiColor | 11 |
-| `core_style_clean_test.cj` | AnsiStyle, AnsiCleanModel | 9 |
+| `api_query_test.cj` | Query（查询请求）、Response（响应解析）、Query↔Response 对偶 | 13 |
+| `core_color_test.cj` | AnsiColor、AnsiColorConverter | 11 |
 | `core_csi_test.cj` | CSI 函数常用子集 | 6 |
+| `core_parameter_composer_test.cj` | AnsiParameterComposer | 6 |
+| `core_style_clean_test.cj` | AnsiStyle、AnsiCleanModel、Style | 9 |
 | `helpers_cursor_test.cj` | Cursor | 8 |
 | `helpers_screen_test.cj` | Screen | 3 |
 | `standards_dec_test.cj` | DEC（Cursor/Screen 助手 + DECRQSS） | 11 |
 | `standards_xterm_test.cj` | XTerm | 5 |
-| `standards_kitty_test.cj` | KittySGR, WinTerm, hyperlink | 8 |
-| `utils_text_style_test.cj` | TextStyle | 12 |
+| `standards_kitty_test.cj` | Hyperlink, Kitty, WinTerm | 8 |
+| `terminal_parsers_test.cj` | 响应解析器（Response + extensions） | 11 |
 | `utils_styled_text_test.cj` | StyledText | 13 |
-| `terminal_parsers_test.cj` | 响应解析器 | 11 |
-| **合计** | **11 文件** | **97** |
+| `utils_text_style_test.cj` | TextStyle | 12 |
+| **合计** | **13 文件** | **116** |
 
 ## 2 测试内容摘要
 
-**AnsiColor**: 大小写名称解析、`IndexedColor`/`TrueColor` 十六进制解析、16色/256色/真彩色 SGR 序列、相等性、`getRGB`、颜色升降级（`toTrueColor`/`toIndexedColor`/`toBaseColor`）、调色板查找（`createFrom`）。
+**Query**: 光标位置/设备属性/设备状态/次生设备属性/DEC 模式/DECRQSS 请求序列生成；OSC 颜色查询（调色板/前景/背景/光标色）；Query↔Response 对偶（请求→模拟回复→解析闭环）。
 
-**AnsiStyle**: 15个样式的解析与编码、非标准重置码（如 DOUBLE_UNDERLINE→24）、DELETEDLINE 映射为 STRIKETHROUGH、`Style.set/reset` 助手。
+**Response**: CPR/DA/DSR/SecondaryDA/DECRQSS 解析（有效/无效）；OSC 颜色解析（`rgb:` 16 位标准格式）；终端特有变体（短格式、`#rrggbb`）返回 None（由 extensions 处理）。
 
-**AnsiCleanModel**: 4种擦除模式的解析、编码。
+**AnsiColor**: 大小写名称解析、`IndexedColor`/`TrueColor` 十六进制解析、16色/256色/真彩色 SGR 序列、相等性、`getRGB` 等价（match 提取）、颜色升降级（经 `AnsiColorConverter` 的 `toTrueColor`/`toIndexedColor`/`toBaseColor`）、调色板查找（`fromName`）。
+
+**AnsiParameterComposer**: 参数合并（add/parameters）、语义便捷方法、样式重置、空/清空、嵌套组合。
+
+**AnsiStyle**: 15个样式的解析与编码（经 `AnsiStyleSpec.parameters()`）、非标准重置码（如 DOUBLEUNDERLINE→24）、DELETEDLINE 映射为 STRIKETHROUGH、`Style.set/reset` 助手、相等性（DELETEDLINE ≠ STRIKETHROUGH）。
+
+**AnsiCleanModel**: 4种擦除模式的解析、编码（`parameters()`）。
 
 **CSI 函数**: 光标(CUU/CUD/CUF/CUB/CNL/CPL/CHA/CUP/HVP/CBT/CHT)、擦除(ED/EL)、滚动(SU/SD/SL/SR)、SGR、模式(SM/RM)、DEC(DECSTBM/DECSCUSR)。
 
@@ -37,7 +45,7 @@
 
 **XTerm**: 括号粘贴、焦点事件、同步输出、鼠标追踪、窗口操作。
 
-**KittySGR + WinTerm**: 5种下划线风格、上划线、颜色控制；任务栏进度条、通知；OSC8超链接。
+**Kitty + WinTerm**: 5种下划线风格、上划线、颜色控制；任务栏进度条、通知；OSC8超链接。
 
 **TextStyle**: 构造/颜色读写（mut prop）/样式属性/增删清除/重置/相等性/toEscapedString/64位编码往返（toInteger/fromInteger）。
 
@@ -49,50 +57,26 @@
 
 ```shell
 cjpm build     # 编译通过
-cjpm test      # 97 通过 / 0 失败 / 0 错误
+cjpm test      # 116 通过 / 0 失败 / 0 错误
 ```
 
 ## 4 覆盖率（cjcov 实测）
 
 > 测量方法：`cjpm test --coverage` 生成插桩数据，`cjcov` 汇总行覆盖率。
-> 说明：行覆盖率 = 命中行数 / 总行数；`ansi_font.cj`/`ansi_line_style.cj` 为 ECMA-48 完整性保留但未被引用，故为 0%。
+> 详细逐文件覆盖率见 `doc/cjcov/`（HTML 报告）。
 
-| 文件 | 总行数 | 命中行 | 行覆盖率 |
-|------|-------|-------|---------|
-| `core/ansi_clean_mode.cj` | 26 | 26 | 100.0% |
-| `core/ansi_color.cj` | 213 | 103 | 48.4% |
-| `core/ansi_style.cj` | 59 | 52 | 88.1% |
-| `core/c1.cj` | 41 | 41 | 100.0% |
-| `core/csi.cj` | 94 | 94 | 100.0% |
-| `core/dcs.cj` | 3 | 3 | 100.0% |
-| `core/osc.cj` | 10 | 10 | 100.0% |
-| `core/ansi_charset_code.cj` | 12 | 0 | 0.0% |
-| `core/ansi_font.cj` | 7 | 0 | 0.0% |
-| `core/ansi_line_style.cj` | 18 | 0 | 0.0% |
-| `dec/color.cj` | 13 | 10 | 76.9% |
-| `dec/cursor.cj` | 55 | 42 | 76.4% |
-| `dec/response.cj` | 44 | 28 | 63.6% |
-| `dec/screen.cj` | 24 | 18 | 75.0% |
-| `dec/style.cj` | 5 | 4 | 80.0% |
-| `standards/hyperlink.cj` | 3 | 3 | 100.0% |
-| `standards/kitty.cj` | 30 | 15 | 50.0% |
-| `standards/winterm.cj` | 28 | 8 | 28.6% |
-| `standards/xterm.cj` | 32 | 17 | 53.1% |
-| `standards/foot.cj` | 9 | 0 | 0.0% |
-| `standards/iterm2.cj` | 24 | 0 | 0.0% |
-| `terminal/ecma48.cj` | 31 | 26 | 83.9% |
-| `terminal/iterm2.cj` | 36 | 34 | 94.4% |
-| `terminal/response.cj` | 30 | 26 | 86.7% |
-| `terminal/xterm.cj` | 40 | 35 | 87.5% |
-| `utils/styled_text.cj` | 93 | 61 | 65.6% |
-| `utils/text_style.cj` | 129 | 126 | 97.7% |
-| **合计（src/ 内，不含第三方 bitarray）** | **1488** | **782** | **52.6%** |
+| 包 | 文件数 | 说明 |
+|----|-------|------|
+| core | 24 | 含枚举/规范/转换器/组合器/结果类型/响应基础工具 |
+| api | 9 | 语义化封装（Cursor/Screen/Color/Style/TextStyle/Query/Response/Hyperlink/Window） |
+| utils | 1 | StyledText |
+| extensions | 5 | XTerm/Kitty/Iterm2/WinTerm/Foot + 单一终端解析 |
+| **合计（src/ 内）** | **38** | 行覆盖率详见 `doc/cjcov/` 逐文件 HTML |
 
 ### 覆盖率低项说明
 
-| 文件 | 覆盖率 | 原因 |
+| 类别 | 覆盖率 | 原因 |
 |------|--------|------|
-| `core/ansi_color.cj` | 48.4% | `toIndexedColor`/`toBaseColor` 的 PALETTE 分支未全覆盖 |
-| `standards/foot.cj`、`iterm2.cj` | 0% | 未编写对应测试用例 |
-| `standards/winterm.cj` | 28.6% | 仅测了进度条/通知主路径 |
-| `ansi_charset_code.cj`/`ansi_font.cj`/`ansi_line_style.cj` | 0% | ECMA-48 完整性保留，未被引用 |
+| `extensions/foot.cj`、`extensions/iterm2.cj` 的序列生成 | 低 | 未编写对应测试用例（foot 需 Wayland 终端、iTerm2 图片/剪贴板需真实环境） |
+| `core/ansi_color_converter.cj` 部分分支 | 低 | `toIndexedColor`/`toBaseColor` 的 PALETTE 全量扫描分支未全覆盖 |
+| `AnsiLineStyle` | 0% | ECMA-48 完整性保留，未被引用 |

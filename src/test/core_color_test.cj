@@ -5,8 +5,8 @@ import std.collection.HashMap
 import std.unittest.testmacro.Test
 import std.unittest.testmacro.Expect
 
-import ansies.core.{AnsiColor, SGR}
-import ansies.dec.Color
+import ansies.core.{AnsiColor, SGR, AnsiColorConverter}
+import ansies.api.Color
 
 @Test
 public func colorParse(): Unit {
@@ -70,34 +70,44 @@ public func colorToString(): Unit {
 
 @Test
 public func colorGetRGB(): Unit {
-    let (r, g, b) = AnsiColor.TrueColor(0u8, 134u8, 139u8).getRGB()
-    @Expect(r, 0u8)
-    @Expect(g, 134u8)
-    @Expect(b, 139u8)
-    let (r2, g2, b2) = AnsiColor.IndexedColor(9u8).getRGB()  // BrightRed → (255,0,0)
-    @Expect(r2, 255u8)
-    @Expect(g2, 0u8)
-    @Expect(b2, 0u8)
+    let conv = AnsiColorConverter()
+    match(AnsiColor.TrueColor(0u8, 134u8, 139u8)) {
+        case AnsiColor.TrueColor(r, g, b) =>
+            @Expect(r, 0u8)
+            @Expect(g, 134u8)
+            @Expect(b, 139u8)
+        case _ => @Expect(false, true)
+    }
+    // IndexedColor(9) = BrightRed → (255,0,0)
+    match(conv.toTrueColor(AnsiColor.IndexedColor(9u8))) {
+        case AnsiColor.TrueColor(r2, g2, b2) =>
+            @Expect(r2, 255u8)
+            @Expect(g2, 0u8)
+            @Expect(b2, 0u8)
+        case _ => @Expect(false, true)
+    }
 }
 
 @Test
 public func colorToTrueColor(): Unit {
-    @Expect(AnsiColor.TrueColor(0u8, 134u8, 139u8).toTrueColor() == AnsiColor.TrueColor(0u8, 134u8, 139u8), true)
-    @Expect(AnsiColor.Red.toTrueColor() == AnsiColor.TrueColor(128u8, 0u8, 0u8), true)
+    let conv = AnsiColorConverter()
+    @Expect(conv.toTrueColor(AnsiColor.TrueColor(0u8, 134u8, 139u8)) == AnsiColor.TrueColor(0u8, 134u8, 139u8), true)
+    @Expect(conv.toTrueColor(AnsiColor.Red) == AnsiColor.TrueColor(128u8, 0u8, 0u8), true)
 }
 
 @Test
 public func colorToBaseColor(): Unit {
-    @Expect(AnsiColor.Red.toBaseColor() == AnsiColor.Red, true)
-    @Expect(AnsiColor.TrueColor(255u8, 0u8, 0u8).toBaseColor() == AnsiColor.BrightRed, true)
+    let conv = AnsiColorConverter()
+    @Expect(conv.toBaseColor(AnsiColor.Red) == AnsiColor.Red, true)
+    @Expect(conv.toBaseColor(AnsiColor.TrueColor(255u8, 0u8, 0u8)) == AnsiColor.BrightRed, true)
 }
 
 @Test
 public func colorCreateFrom(): Unit {
     let palette = HashMap<String, UInt32>([("MYRED", 0xFF0000)])
-    let c = AnsiColor.createFrom("MYRED", palette)
+    let c = AnsiColor.fromName("MYRED", palette)
     match(c) {
-        case AnsiColor.TrueColor(r, g, b) =>
+        case Some(AnsiColor.TrueColor(r, g, b)) =>
             @Expect(r, 255u8)
             @Expect(g, 0u8)
             @Expect(b, 0u8)

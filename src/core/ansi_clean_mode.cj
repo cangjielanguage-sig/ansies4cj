@@ -19,19 +19,10 @@ import std.convert.Parsable
  * 实现接口：ToString、Parsable、Equatable
  */
 public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<AnsiCleanModel> {
-    TOEND   |   ///< 到尾部
-    TOBEGIN |   ///< 到头部
-    ENTIRE  |   ///< 完整
-    ALL         ///< 所有
-
-    public func toEscapedCode(): Byte {
-        return match(this) {
-            case TOEND      => 0
-            case TOBEGIN    => 1
-            case ENTIRE     => 2
-            case ALL        => 3
-        }
-    }
+    | TOEND     ///< 到尾部
+    | TOBEGIN   ///< 到头部
+    | ENTIRE    ///< 完整
+    | ALL       ///< 所有
 
     public func toString(): String {
         match(this) {
@@ -42,8 +33,14 @@ public enum AnsiCleanModel <: ToString & Parsable<AnsiCleanModel> & Equatable<An
         }
     }
 
-    public operator func == (other: AnsiCleanModel): Bool {
-        return this.toString() == other.toString()
+    public operator func == (other: AnsiCleanModel): Bool { //cjlint-ignore !G.OPR.01 description
+        match((this, other)) {
+            case (TOEND  , TOEND  ) => true
+            case (TOBEGIN, TOBEGIN) => true
+            case (ENTIRE , ENTIRE ) => true
+            case (ALL    , ALL    ) => true
+            case _ => false
+        }
     }
 
     // in class IllegalArgumentException
